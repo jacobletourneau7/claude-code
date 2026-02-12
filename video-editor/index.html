@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoCut — Professional Video Editor</title>
+  <link rel="stylesheet" href="src/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="6" fill="#8B5CF6"/>
+          <path d="M7 10L14 6L21 10V18L14 22L7 18V10Z" stroke="white" stroke-width="1.5" fill="none"/>
+          <path d="M11 13L14 11L17 13V17L14 19L11 17V13Z" fill="white" opacity="0.8"/>
+        </svg>
+        <span>AutoCut</span>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <span class="project-name" id="projectName">Untitled Project</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3L1 6.5L4.5 10V7.5H10C11.933 7.5 13.5 9.067 13.5 11C13.5 12.933 11.933 14.5 10 14.5H7V13H10C11.105 13 12 12.105 12 11C12 9.895 11.105 9 10 9H4.5V12L1 8.5" opacity="0.5"/></svg>
+      </button>
+      <button class="btn btn-ghost" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.5 3L15 6.5L11.5 10V7.5H6C4.067 7.5 2.5 9.067 2.5 11C2.5 12.933 4.067 14.5 6 14.5H9V13H6C4.895 13 4 12.105 4 11C4 9.895 4.895 9 6 9H11.5V12L15 8.5" opacity="0.5"/></svg>
+      </button>
+      <div class="divider-v"></div>
+      <button class="btn btn-primary" id="btnExport">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L12 5H9V10H7V5H4L8 1ZM2 12H14V14H2V12Z"/></svg>
+        Export
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Editor Layout -->
+  <div class="editor-layout">
+    <!-- Left Panel: Controls -->
+    <aside class="panel panel-left" id="panelLeft">
+      <div class="panel-header">
+        <h3>Auto-Edit Settings</h3>
+      </div>
+      <div class="panel-content">
+        <!-- Edit Presets -->
+        <div class="control-section">
+          <label class="section-label">Edit Preset</label>
+          <div class="preset-grid" id="presetGrid">
+            <button class="preset-card active" data-preset="podcast">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C10.34 1 9 2.34 9 4V12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12V4C15 2.34 13.66 1 12 1Z"/><path d="M19 10V12C19 15.87 15.87 19 12 19C8.13 19 5 15.87 5 12V10"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <span>Podcast</span>
+            </button>
+            <button class="preset-card" data-preset="vlog">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><polygon points="10,8 16,10 10,12"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+              <span>Vlog</span>
+            </button>
+            <button class="preset-card" data-preset="tutorial">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3H22V17H2V3Z"/><path d="M8 21H16"/><path d="M12 17V21"/><path d="M7 8H17M7 12H13"/></svg>
+              <span>Tutorial</span>
+            </button>
+            <button class="preset-card" data-preset="custom">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+              <span>Custom</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Silence Detection -->
+        <div class="control-section">
+          <label class="section-label">Silence Removal</label>
+          <div class="control-row">
+            <span class="control-label">Threshold</span>
+            <div class="slider-group">
+              <input type="range" id="silenceThreshold" min="-60" max="-20" value="-40" step="1">
+              <span class="slider-value" id="silenceThresholdVal">-40 dB</span>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Min Duration</span>
+            <div class="slider-group">
+              <input type="range" id="silenceDuration" min="0.2" max="3.0" value="0.8" step="0.1">
+              <span class="slider-value" id="silenceDurationVal">0.8s</span>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Padding</span>
+            <div class="slider-group">
+              <input type="range" id="silencePadding" min="0" max="0.5" value="0.1" step="0.05">
+              <span class="slider-value" id="silencePaddingVal">0.1s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene Detection -->
+        <div class="control-section">
+          <label class="section-label">Scene Detection</label>
+          <div class="control-row">
+            <span class="control-label">Sensitivity</span>
+            <div class="slider-group">
+              <input type="range" id="sceneSensitivity" min="10" max="90" value="50" step="5">
+              <span class="slider-value" id="sceneSensitivityVal">50%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transitions -->
+        <div class="control-section">
+          <label class="section-label">Transitions</label>
+          <div class="transition-options" id="transitionOptions">
+            <button class="transition-btn active" data-transition="cut">Hard Cut</button>
+            <button class="transition-btn" data-transition="crossfade">Crossfade</button>
+            <button class="transition-btn" data-transition="dip-black">Dip to Black</button>
+            <button class="transition-btn" data-transition="j-cut">J-Cut</button>
+          </div>
+          <div class="control-row" id="transitionDurationRow" style="display:none;">
+            <span class="control-label">Duration</span>
+            <div class="slider-group">
+              <input type="range" id="transitionDuration" min="0.1" max="2.0" value="0.5" step="0.1">
+              <span class="slider-value" id="transitionDurationVal">0.5s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Speed Controls -->
+        <div class="control-section">
+          <label class="section-label">Pacing</label>
+          <div class="control-row">
+            <span class="control-label">Speed Up Silence</span>
+            <div class="toggle-group">
+              <input type="checkbox" id="speedUpSilence" class="toggle" checked>
+              <label for="speedUpSilence" class="toggle-label"></label>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label">Speed Factor</span>
+            <div class="slider-group">
+              <input type="range" id="silenceSpeed" min="1.5" max="8" value="3" step="0.5">
+              <span class="slider-value" id="silenceSpeedVal">3x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto-Edit Button -->
+        <div class="control-section">
+          <button class="btn btn-accent btn-full" id="btnAutoEdit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Auto-Edit Video
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: Preview & Drop Zone -->
+    <main class="editor-main">
+      <!-- Drop Zone (shown when no video) -->
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-content">
+          <div class="drop-icon">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="12" width="48" height="36" rx="4" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+              <polygon points="26,22 42,32 26,42" fill="currentColor" opacity="0.3"/>
+              <path d="M32 48V56M28 52L32 56L36 52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2>Drop your video here</h2>
+          <p>or click to browse. Supports MP4, MOV, WebM, AVI</p>
+          <button class="btn btn-outline" id="btnBrowse">Browse Files</button>
+          <input type="file" id="fileInput" accept="video/*" hidden>
+        </div>
+      </div>
+
+      <!-- Video Preview (shown when video loaded) -->
+      <div class="preview-area" id="previewArea" style="display:none;">
+        <div class="video-container">
+          <video id="videoPlayer" playsinline></video>
+          <div class="video-overlay" id="videoOverlay">
+            <button class="play-btn" id="btnPlayPause">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="white"><polygon points="16,10 40,24 16,38"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="preview-controls">
+          <div class="transport-controls">
+            <button class="transport-btn" id="btnSkipBack" title="Back 5s">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6L12 11V7C15.31 7 18 9.69 18 13C18 16.31 15.31 19 12 19C8.69 19 6 16.31 6 13H4C4 17.42 7.58 21 12 21C16.42 21 20 17.42 20 13C20 8.58 16.42 5 12 5Z"/><text x="10" y="16" font-size="7" font-weight="bold">5</text></svg>
+            </button>
+            <button class="transport-btn transport-play" id="btnTransportPlay">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" id="transportPlayIcon"><polygon points="6,3 20,12 6,21"/></svg>
+            </button>
+            <button class="transport-btn" id="btnSkipForward" title="Forward 5s">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L17 6L12 11V7C8.69 7 6 9.69 6 13C6 16.31 8.69 19 12 19C15.31 19 18 16.31 18 13H20C20 17.42 16.42 21 12 21C7.58 21 4 17.42 4 13C4 8.58 7.58 5 12 5Z"/><text x="10" y="16" font-size="7" font-weight="bold">5</text></svg>
+            </button>
+          </div>
+          <div class="time-display">
+            <span id="currentTime">00:00.000</span>
+            <span class="time-separator">/</span>
+            <span id="totalTime">00:00.000</span>
+          </div>
+          <div class="preview-actions">
+            <button class="transport-btn" id="btnVolume" title="Volume">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9V15H7L12 20V4L7 9H3ZM16.5 12C16.5 10.23 15.48 8.71 14 7.97V16.02C15.48 15.29 16.5 13.77 16.5 12Z"/></svg>
+            </button>
+            <button class="transport-btn" id="btnFullscreen" title="Fullscreen">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5V19H10V17H7V14ZM5 10H7V7H10V5H5V10ZM17 17H14V19H19V14H17V17ZM14 5V7H17V10H19V5H14Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-area" id="timelineArea" style="display:none;">
+        <div class="timeline-toolbar">
+          <div class="timeline-tools-left">
+            <button class="timeline-tool active" data-tool="select" title="Select (V)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1L13 8L8 9L6 14L3 1Z"/></svg>
+            </button>
+            <button class="timeline-tool" data-tool="razor" title="Razor (C)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 1V15M8 1V15" opacity="0.6"/><rect x="3" y="5" width="6" height="2" rx="0.5"/></svg>
+            </button>
+            <button class="timeline-tool" data-tool="slip" title="Slip (S)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 8H15M4 5L1 8L4 11M12 5L15 8L12 11"/></svg>
+            </button>
+          </div>
+          <div class="timeline-zoom">
+            <button class="btn btn-ghost btn-sm" id="btnZoomOut">-</button>
+            <input type="range" id="timelineZoom" min="1" max="200" value="50">
+            <button class="btn btn-ghost btn-sm" id="btnZoomIn">+</button>
+            <button class="btn btn-ghost btn-sm" id="btnFitTimeline" title="Fit to view">Fit</button>
+          </div>
+        </div>
+        <div class="timeline-container" id="timelineContainer">
+          <div class="timeline-ruler" id="timelineRuler"></div>
+          <div class="timeline-playhead" id="timelinePlayhead"></div>
+          <div class="timeline-tracks" id="timelineTracks">
+            <div class="timeline-track" data-track="video">
+              <div class="track-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="10" rx="1"/><polygon points="6,6 11,8 6,10" fill="#1a1a2e"/></svg>
+                Video
+              </div>
+              <div class="track-clips" id="videoTrack"></div>
+            </div>
+            <div class="timeline-track" data-track="audio">
+              <div class="track-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C6.9 1 6 1.9 6 3V8C6 9.1 6.9 10 8 10C9.1 10 10 9.1 10 8V3C10 1.9 9.1 1 8 1Z"/><path d="M12 8C12 10.21 10.21 12 8 12C5.79 12 4 10.21 4 8H3C3 10.72 5.02 12.93 7.5 12.99V15H8.5V12.99C10.98 12.93 13 10.72 13 8H12Z"/></svg>
+                Audio
+              </div>
+              <div class="track-clips" id="audioTrack"></div>
+            </div>
+            <div class="timeline-track" data-track="waveform">
+              <div class="track-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1 8H3L4 4L6 12L8 6L10 10L12 2L14 8H15" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                Waveform
+              </div>
+              <div class="track-clips" id="waveformTrack">
+                <canvas id="waveformCanvas" height="48"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel: Clip Info -->
+    <aside class="panel panel-right" id="panelRight">
+      <div class="panel-header">
+        <h3>Clip Inspector</h3>
+      </div>
+      <div class="panel-content">
+        <div class="inspector-empty" id="inspectorEmpty">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><rect x="4" y="8" width="32" height="24" rx="3"/><polygon points="16,14 28,20 16,26"/></svg>
+          <p>Select a clip to inspect</p>
+        </div>
+        <div class="inspector-details" id="inspectorDetails" style="display:none;">
+          <div class="detail-row">
+            <span class="detail-label">In Point</span>
+            <span class="detail-value" id="clipIn">00:00.000</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Out Point</span>
+            <span class="detail-value" id="clipOut">00:00.000</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Duration</span>
+            <span class="detail-value" id="clipDuration">00:00.000</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Type</span>
+            <span class="detail-value" id="clipType">—</span>
+          </div>
+          <div class="divider-h"></div>
+          <div class="detail-row">
+            <span class="detail-label">Speed</span>
+            <div class="slider-group">
+              <input type="range" id="clipSpeed" min="0.25" max="4" value="1" step="0.25">
+              <span class="slider-value" id="clipSpeedVal">1x</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Volume</span>
+            <div class="slider-group">
+              <input type="range" id="clipVolume" min="0" max="200" value="100" step="5">
+              <span class="slider-value" id="clipVolumeVal">100%</span>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-ghost btn-sm" id="btnSplitClip">Split</button>
+            <button class="btn btn-danger btn-sm" id="btnDeleteClip">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Stats -->
+      <div class="panel-header" style="margin-top:8px;">
+        <h3>Edit Summary</h3>
+      </div>
+      <div class="panel-content">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <span class="stat-value" id="statOriginal">—</span>
+            <span class="stat-label">Original</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statEdited">—</span>
+            <span class="stat-label">Edited</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statCuts">0</span>
+            <span class="stat-label">Cuts</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statRemoved">—</span>
+            <span class="stat-label">Removed</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Progress Modal -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Processing Video</h3>
+      </div>
+      <div class="modal-body">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="progress-text" id="progressText">Analyzing audio...</p>
+        <p class="progress-detail" id="progressDetail"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelProcess">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="exportModal" style="display:none;">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Export Video</h3>
+        <button class="btn btn-ghost btn-sm" id="btnCloseExport">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-options">
+          <div class="control-section">
+            <label class="section-label">Format</label>
+            <div class="export-format-grid">
+              <button class="preset-card active" data-format="mp4">
+                <span class="format-label">MP4</span>
+                <span class="format-detail">H.264 / AAC</span>
+              </button>
+              <button class="preset-card" data-format="webm">
+                <span class="format-label">WebM</span>
+                <span class="format-detail">VP9 / Opus</span>
+              </button>
+            </div>
+          </div>
+          <div class="control-section">
+            <label class="section-label">Quality</label>
+            <div class="export-quality-grid">
+              <button class="preset-card" data-quality="low">
+                <span class="format-label">Draft</span>
+                <span class="format-detail">Fast, smaller file</span>
+              </button>
+              <button class="preset-card active" data-quality="medium">
+                <span class="format-label">Standard</span>
+                <span class="format-detail">Balanced</span>
+              </button>
+              <button class="preset-card" data-quality="high">
+                <span class="format-label">High</span>
+                <span class="format-detail">Best quality</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="export-progress" id="exportProgress" style="display:none;">
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="exportProgressBar"></div>
+          </div>
+          <p class="progress-text" id="exportProgressText">Preparing export...</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelExport">Cancel</button>
+        <button class="btn btn-primary" id="btnStartExport">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="src/js/utils.js"></script>
+  <script src="src/js/audio-analyzer.js"></script>
+  <script src="src/js/scene-detector.js"></script>
+  <script src="src/js/auto-editor.js"></script>
+  <script src="src/js/timeline.js"></script>
+  <script src="src/js/exporter.js"></script>
+  <script src="src/js/app.js"></script>
+</body>
+</html>

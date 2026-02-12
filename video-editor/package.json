@@ -1,0 +1,13 @@
+{
+  "name": "auto-video-editor",
+  "version": "1.0.0",
+  "description": "Professional auto-editing video editor with drag-and-drop support",
+  "scripts": {
+    "start": "npx serve -s . -p 3000 --cors",
+    "dev": "npx serve -s . -p 3000 --cors"
+  },
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.10",
+    "@ffmpeg/util": "^0.12.1"
+  }
+}
