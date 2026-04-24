@@ -9,7 +9,7 @@ Turn a rough project idea into AI-ready scaffold files in minutes. The app condu
 
 Runs locally via a tiny Node.js proxy. No backend, no subscription, no data stored anywhere except your own browser.
 
-## How to run locally
+## How to run
 
 **Requirements:** Node.js (no npm install needed)
 
@@ -18,12 +18,13 @@ Runs locally via a tiny Node.js proxy. No backend, no subscription, no data stor
    export ANTHROPIC_API_KEY=sk-ant-...
    ```
 
-2. Start the proxy server:
+2. Start the server:
    ```
    node ai-project-scoper/server.js
    ```
 
-3. Open `ai-project-scoper/index.html` in your browser
+3. Open `http://localhost:3000` in your browser
+   (In GitHub Codespaces, open the forwarded port 3000 URL from the Ports tab.)
 
 4. Fill in your project name, pick a target agent, and click **Start Interview**
 
@@ -35,7 +36,7 @@ Your session is saved in `localStorage` — if you close the tab, you can resume
 
 ## How it works
 
-The proxy server (`server.js`) reads `ANTHROPIC_API_KEY` from your environment and forwards browser requests to `api.anthropic.com`. The API key never touches the browser.
+`server.js` serves `index.html` and proxies `POST /v1/messages` to `api.anthropic.com`, injecting the API key from your environment. The key never touches the browser, and the app and API share the same origin so there are no CORS issues.
 
 - Interview: `claude-sonnet-4-5` (fast, conversational)
 - Generation: `claude-opus-4-5` (4 sequential calls, one per file)

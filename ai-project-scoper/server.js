@@ -1,8 +1,11 @@
 const http = require('http');
 const https = require('https');
+const fs = require('fs');
+const path = require('path');
 
 const PORT = 3000;
 const API_KEY = process.env.ANTHROPIC_API_KEY;
+const INDEX_PATH = path.join(__dirname, 'index.html');
 
 if (!API_KEY) {
   console.error('Error: ANTHROPIC_API_KEY environment variable is not set.');
@@ -10,9 +13,19 @@ if (!API_KEY) {
 }
 
 const server = http.createServer(function(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  // Serve index.html at / and /index.html
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    fs.readFile(INDEX_PATH, function(err, data) {
+      if (err) {
+        res.writeHead(500);
+        res.end('Error loading index.html');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(data);
+    });
+    return;
+  }
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -59,6 +72,6 @@ const server = http.createServer(function(req, res) {
 });
 
 server.listen(PORT, function() {
-  console.log('Proxy running at http://localhost:' + PORT);
-  console.log('Open ai-project-scoper/index.html in your browser.');
+  console.log('Server running at http://localhost:' + PORT);
+  console.log('Open that URL in your browser (or the forwarded port URL in Codespaces).');
 });

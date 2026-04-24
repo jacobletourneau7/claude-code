@@ -281,7 +281,7 @@
       setInputLocked(true);
 
       try {
-        var res = await fetch('http://localhost:3000/v1/messages', {
+        var res = await fetch('/v1/messages', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
@@ -365,7 +365,7 @@
         document.getElementById('gen-preview-' + i).textContent = 'Generating...';
 
         try {
-          var res = await fetch('http://localhost:3000/v1/messages', {
+          var res = await fetch('/v1/messages', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
