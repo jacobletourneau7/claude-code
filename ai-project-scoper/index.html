@@ -22,6 +22,16 @@
     <label class="block text-sm mb-1">Anthropic API Key</label>
     <input id="api-key-input" type="password" placeholder="sk-ant-..." class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
 
+    <label class="block text-sm mb-1">Project Name</label>
+    <input id="project-name-input" type="text" placeholder="My Awesome App" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
+
+    <label class="block text-sm mb-1">Target Agent</label>
+    <select id="target-select" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-6 focus:outline-none">
+      <option value="claude-code">Claude Code</option>
+      <option value="codex">Codex</option>
+      <option value="both">Both</option>
+    </select>
+
     <div class="flex gap-3">
       <button onclick="showScreen('interview')" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
         Start Interview
@@ -166,6 +176,44 @@
   </div>
 
   <script>
+    // App state
+    var state = {
+      apiKey: '',
+      projectName: '',
+      target: 'claude-code'
+    };
+
+    function saveState() {
+      localStorage.setItem('aps_apiKey', state.apiKey);
+      localStorage.setItem('aps_projectName', state.projectName);
+      localStorage.setItem('aps_target', state.target);
+    }
+
+    function loadState() {
+      state.apiKey = localStorage.getItem('aps_apiKey') || '';
+      state.projectName = localStorage.getItem('aps_projectName') || '';
+      state.target = localStorage.getItem('aps_target') || 'claude-code';
+
+      document.getElementById('api-key-input').value = state.apiKey;
+      document.getElementById('project-name-input').value = state.projectName;
+      document.getElementById('target-select').value = state.target;
+    }
+
+    document.getElementById('api-key-input').addEventListener('input', function() {
+      state.apiKey = this.value;
+      saveState();
+    });
+
+    document.getElementById('project-name-input').addEventListener('input', function() {
+      state.projectName = this.value;
+      saveState();
+    });
+
+    document.getElementById('target-select').addEventListener('change', function() {
+      state.target = this.value;
+      saveState();
+    });
+
     function showScreen(name) {
       ['setup', 'interview', 'generation', 'results'].forEach(function(s) {
         var el = document.getElementById('screen-' + s);
@@ -176,6 +224,9 @@
       document.getElementById('screen-label').textContent =
         name.charAt(0).toUpperCase() + name.slice(1);
     }
+
+    // Init
+    loadState();
   </script>
 
 </body>
