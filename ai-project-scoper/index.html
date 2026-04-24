@@ -69,7 +69,7 @@
         <div class="text-xs text-gray-500 mt-1">0 / 10</div>
       </div>
 
-      <button onclick="showScreen('generation')" class="mt-6 w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded text-sm">
+      <button onclick="generateScaffold()" class="mt-6 w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded text-sm">
         Generate Scaffold
       </button>
     </aside>
@@ -99,50 +99,42 @@
       <div class="border border-gray-700 rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
           <span class="font-mono text-sm">CLAUDE.md</span>
-          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+          <span id="gen-badge-0" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
         </div>
-        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
-          Waiting...
-        </div>
+        <div id="gen-preview-0" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
       </div>
 
       <!-- File card: tasks/todo.md -->
       <div class="border border-gray-700 rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
           <span class="font-mono text-sm">tasks/todo.md</span>
-          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+          <span id="gen-badge-1" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
         </div>
-        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
-          Waiting...
-        </div>
+        <div id="gen-preview-1" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
       </div>
 
       <!-- File card: docs/deployment.md -->
       <div class="border border-gray-700 rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
           <span class="font-mono text-sm">docs/deployment.md</span>
-          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+          <span id="gen-badge-2" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
         </div>
-        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
-          Waiting...
-        </div>
+        <div id="gen-preview-2" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
       </div>
 
       <!-- File card: docs/wiki.md -->
       <div class="border border-gray-700 rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
           <span class="font-mono text-sm">docs/wiki.md</span>
-          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+          <span id="gen-badge-3" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
         </div>
-        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
-          Waiting...
-        </div>
+        <div id="gen-preview-3" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
       </div>
 
     </div>
 
-    <button onclick="showScreen('results')" class="mt-8 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
-      View Results (placeholder)
+    <button id="view-results-btn" onclick="showScreen('results')" class="hidden mt-8 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
+      View Results
     </button>
   </div>
 
@@ -181,7 +173,8 @@
       apiKey: '',
       projectName: '',
       target: 'claude-code',
-      messages: []   // interview conversation history
+      messages: [],  // interview conversation history
+      files: {}      // generated file contents keyed by filename
     };
 
     function saveState() {
@@ -296,6 +289,99 @@
 
       setInputLocked(false);
       document.getElementById('chat-input').focus();
+    }
+
+    // --- Generation ---
+
+    var FILE_DEFS = [
+      {
+        name: 'CLAUDE.md',
+        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a comprehensive CLAUDE.md file. This file is read by Claude Code (an AI coding agent) at the start of every session. Include: project overview, tech stack, architecture decisions, key conventions, file structure overview, and any important notes for an AI working on this codebase. Be specific and practical. Output only the markdown content, no commentary.'
+      },
+      {
+        name: 'tasks/todo.md',
+        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a tasks/todo.md file containing a prioritized task list for building this project. Group tasks into phases (e.g. Setup, Core, Features, Polish). Use markdown checkboxes. Be specific and actionable. Output only the markdown content, no commentary.'
+      },
+      {
+        name: 'docs/deployment.md',
+        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a docs/deployment.md file. Cover: prerequisites, environment variables, build steps, deployment targets (based on what was discussed), and any CI/CD notes. Be specific to this project. Output only the markdown content, no commentary.'
+      },
+      {
+        name: 'docs/wiki.md',
+        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a docs/wiki.md file. Include: project description, goals, target users, features list, out-of-scope items, data model overview, integrations, and known risks. This is the project reference document. Output only the markdown content, no commentary.'
+      }
+    ];
+
+    function setCardState(index, status) {
+      var badge = document.getElementById('gen-badge-' + index);
+      var preview = document.getElementById('gen-preview-' + index);
+      var colors = { queued: 'text-gray-500 bg-gray-800', writing: 'text-yellow-400 bg-yellow-900', done: 'text-green-400 bg-green-900', error: 'text-red-400 bg-red-900' };
+      badge.className = 'text-xs px-2 py-0.5 rounded ' + (colors[status] || colors.queued);
+      badge.textContent = status;
+      if (status === 'writing') preview.className = 'bg-gray-900 rounded p-3 text-xs text-gray-300 font-mono h-16 overflow-hidden';
+    }
+
+    async function generateScaffold() {
+      if (!state.apiKey) {
+        alert('Please enter your Anthropic API key on the Setup screen first.');
+        return;
+      }
+      if (state.messages.length === 0) {
+        alert('Please complete the interview first before generating.');
+        return;
+      }
+
+      showScreen('generation');
+      document.getElementById('view-results-btn').classList.add('hidden');
+      state.files = {};
+
+      // Reset all cards
+      for (var i = 0; i < 4; i++) {
+        setCardState(i, 'queued');
+        document.getElementById('gen-preview-' + i).textContent = 'Waiting...';
+      }
+
+      for (var i = 0; i < FILE_DEFS.length; i++) {
+        var def = FILE_DEFS[i];
+        setCardState(i, 'writing');
+        document.getElementById('gen-preview-' + i).textContent = 'Generating...';
+
+        try {
+          var res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'x-api-key': state.apiKey,
+              'anthropic-version': '2023-06-01',
+              'content-type': 'application/json',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model: 'claude-opus-4-5',
+              max_tokens: 4000,
+              system: def.system,
+              messages: state.messages
+            })
+          });
+
+          var data = await res.json();
+
+          if (!res.ok) {
+            var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
+            document.getElementById('gen-preview-' + i).textContent = 'Error: ' + errMsg;
+            setCardState(i, 'error');
+          } else {
+            var content = data.content[0].text;
+            state.files[def.name] = content;
+            document.getElementById('gen-preview-' + i).textContent = content;
+            setCardState(i, 'done');
+          }
+        } catch (err) {
+          document.getElementById('gen-preview-' + i).textContent = 'Error: ' + err.message;
+          setCardState(i, 'error');
+        }
+      }
+
+      document.getElementById('view-results-btn').classList.remove('hidden');
     }
 
     function showScreen(name) {
