@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Project Scoper</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body class="bg-gray-950 text-gray-100 min-h-screen">
 
@@ -143,27 +144,23 @@
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl font-bold">Results</h1>
       <div class="flex gap-3">
-        <button class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">Download ZIP</button>
-        <button onclick="showScreen('setup')" class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">New Project</button>
+        <button onclick="downloadZip()" class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">Download ZIP</button>
+        <button onclick="newProject()" class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">New Project</button>
       </div>
     </div>
 
     <!-- Tabs -->
     <div class="flex gap-1 border-b border-gray-800 mb-6">
-      <button class="px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400">CLAUDE.md</button>
-      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">tasks/todo.md</button>
-      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">docs/deployment.md</button>
-      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">docs/wiki.md</button>
+      <button id="tab-btn-0" onclick="showTab('CLAUDE.md')" class="px-4 py-2 text-sm">CLAUDE.md</button>
+      <button id="tab-btn-1" onclick="showTab('tasks/todo.md')" class="px-4 py-2 text-sm">tasks/todo.md</button>
+      <button id="tab-btn-2" onclick="showTab('docs/deployment.md')" class="px-4 py-2 text-sm">docs/deployment.md</button>
+      <button id="tab-btn-3" onclick="showTab('docs/wiki.md')" class="px-4 py-2 text-sm">docs/wiki.md</button>
     </div>
 
     <!-- Tab content -->
-    <div class="relative">
-      <button class="absolute top-3 right-3 text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded">Copy</button>
-      <pre class="bg-gray-900 rounded-lg p-6 text-sm font-mono text-gray-300 overflow-x-auto min-h-64">
-# CLAUDE.md
-
-(Generated content will appear here)
-      </pre>
+    <div class="relative mb-12">
+      <button id="copy-btn" onclick="copyActive()" class="absolute top-3 right-3 text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded">Copy</button>
+      <pre id="results-content" class="bg-gray-900 rounded-lg p-6 text-sm font-mono text-gray-300 overflow-x-auto min-h-64 whitespace-pre-wrap">(Generated content will appear here)</pre>
     </div>
   </div>
 
@@ -173,8 +170,9 @@
       apiKey: '',
       projectName: '',
       target: 'claude-code',
-      messages: [],  // interview conversation history
-      files: {}      // generated file contents keyed by filename
+      messages: [],   // interview conversation history
+      files: {},      // generated file contents keyed by filename
+      activeTab: 'CLAUDE.md'
     };
 
     function saveState() {
@@ -384,6 +382,71 @@
       document.getElementById('view-results-btn').classList.remove('hidden');
     }
 
+    // --- Results ---
+
+    var TAB_NAMES = ['CLAUDE.md', 'tasks/todo.md', 'docs/deployment.md', 'docs/wiki.md'];
+
+    function showTab(name) {
+      state.activeTab = name;
+      TAB_NAMES.forEach(function(t, i) {
+        var btn = document.getElementById('tab-btn-' + i);
+        if (t === name) {
+          btn.className = 'px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400';
+        } else {
+          btn.className = 'px-4 py-2 text-sm text-gray-400 hover:text-gray-200';
+        }
+      });
+      var content = state.files[name] || '(not generated)';
+      document.getElementById('results-content').textContent = content;
+    }
+
+    function copyActive() {
+      var content = state.files[state.activeTab] || '';
+      if (!content) return;
+      navigator.clipboard.writeText(content).then(function() {
+        var btn = document.getElementById('copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+      });
+    }
+
+    async function downloadZip() {
+      if (Object.keys(state.files).length === 0) {
+        alert('No files generated yet.');
+        return;
+      }
+      var zip = new JSZip();
+      TAB_NAMES.forEach(function(name) {
+        if (state.files[name]) zip.file(name, state.files[name]);
+      });
+      var blob = await zip.generateAsync({ type: 'blob' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'project-scaffold.zip';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function newProject() {
+      state.messages = [];
+      state.files = {};
+      state.activeTab = 'CLAUDE.md';
+
+      // Reset chat
+      var chatEl = document.getElementById('chat-messages');
+      chatEl.innerHTML = '<div class="chat-placeholder text-gray-400 text-sm">Describe your project idea and the AI will ask you questions.</div>';
+
+      // Reset generation cards
+      for (var i = 0; i < 4; i++) {
+        setCardState(i, 'queued');
+        document.getElementById('gen-preview-' + i).textContent = 'Waiting...';
+      }
+      document.getElementById('view-results-btn').classList.add('hidden');
+
+      showScreen('setup');
+    }
+
     function showScreen(name) {
       ['setup', 'interview', 'generation', 'results'].forEach(function(s) {
         var el = document.getElementById('screen-' + s);
@@ -393,6 +456,7 @@
       if (target) target.classList.remove('hidden');
       document.getElementById('screen-label').textContent =
         name.charAt(0).toUpperCase() + name.slice(1);
+      if (name === 'results') showTab(state.activeTab);
     }
 
     // Enter key sends message
