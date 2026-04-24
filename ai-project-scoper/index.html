@@ -77,12 +77,12 @@
     <!-- Chat area -->
     <div class="flex-1 flex flex-col">
       <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
-        <div class="text-gray-400 text-sm">AI will ask you questions about your project here.</div>
+        <div class="chat-placeholder text-gray-400 text-sm">Describe your project idea and the AI will ask you questions.</div>
       </div>
 
       <div class="border-t border-gray-800 p-4 flex gap-3">
-        <input type="text" placeholder="Describe your project idea..." class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 focus:outline-none text-sm" />
-        <button class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">Send</button>
+        <input id="chat-input" type="text" placeholder="Describe your project idea..." class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 focus:outline-none text-sm" />
+        <button id="send-btn" onclick="sendMessage()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">Send</button>
       </div>
     </div>
 
@@ -180,7 +180,8 @@
     var state = {
       apiKey: '',
       projectName: '',
-      target: 'claude-code'
+      target: 'claude-code',
+      messages: []   // interview conversation history
     };
 
     function saveState() {
@@ -214,6 +215,89 @@
       saveState();
     });
 
+    // --- Chat helpers ---
+
+    function appendMessage(role, text) {
+      var container = document.getElementById('chat-messages');
+
+      // Remove placeholder on first real message
+      var placeholder = container.querySelector('.chat-placeholder');
+      if (placeholder) placeholder.remove();
+
+      var wrap = document.createElement('div');
+      wrap.className = role === 'user'
+        ? 'flex justify-end'
+        : 'flex justify-start';
+
+      var bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'bg-indigo-700 text-white rounded-lg px-4 py-2 max-w-prose text-sm whitespace-pre-wrap'
+        : 'bg-gray-800 text-gray-100 rounded-lg px-4 py-2 max-w-prose text-sm whitespace-pre-wrap';
+      bubble.textContent = text;
+
+      wrap.appendChild(bubble);
+      container.appendChild(wrap);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function setInputLocked(locked) {
+      document.getElementById('chat-input').disabled = locked;
+      document.getElementById('send-btn').disabled = locked;
+      document.getElementById('send-btn').textContent = locked ? '...' : 'Send';
+    }
+
+    async function sendMessage() {
+      if (!state.apiKey) {
+        alert('Please enter your Anthropic API key on the Setup screen first.');
+        return;
+      }
+
+      var input = document.getElementById('chat-input');
+      var text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      appendMessage('user', text);
+      state.messages.push({ role: 'user', content: text });
+      setInputLocked(true);
+
+      try {
+        var res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'x-api-key': state.apiKey,
+            'anthropic-version': '2023-06-01',
+            'content-type': 'application/json',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-5',
+            max_tokens: 500,
+            messages: state.messages
+          })
+        });
+
+        var data = await res.json();
+
+        if (!res.ok) {
+          var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
+          appendMessage('assistant', 'Error: ' + errMsg);
+          // Remove the failed user message so history stays clean
+          state.messages.pop();
+        } else {
+          var reply = data.content[0].text;
+          state.messages.push({ role: 'assistant', content: reply });
+          appendMessage('assistant', reply);
+        }
+      } catch (err) {
+        appendMessage('assistant', 'Error: ' + err.message);
+        state.messages.pop();
+      }
+
+      setInputLocked(false);
+      document.getElementById('chat-input').focus();
+    }
+
     function showScreen(name) {
       ['setup', 'interview', 'generation', 'results'].forEach(function(s) {
         var el = document.getElementById('screen-' + s);
@@ -224,6 +308,14 @@
       document.getElementById('screen-label').textContent =
         name.charAt(0).toUpperCase() + name.slice(1);
     }
+
+    // Enter key sends message
+    document.getElementById('chat-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
 
     // Init
     loadState();
