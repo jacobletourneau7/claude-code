@@ -41,6 +41,14 @@
         Test Connection
       </button>
     </div>
+
+    <div id="resume-panel" class="hidden mt-6 border border-gray-700 rounded-lg p-4 bg-gray-900">
+      <p class="text-sm text-gray-300 mb-3">You have a saved session. Resume where you left off?</p>
+      <div class="flex gap-3">
+        <button onclick="resumeSession()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">Resume Session</button>
+        <button onclick="clearSession()" class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm text-gray-400">Clear Session</button>
+      </div>
+    </div>
   </div>
 
   <!-- SCREEN 2: INTERVIEW -->
@@ -181,6 +189,11 @@
       localStorage.setItem('aps_target', state.target);
     }
 
+    function saveSession() {
+      localStorage.setItem('aps_messages', JSON.stringify(state.messages));
+      localStorage.setItem('aps_files', JSON.stringify(state.files));
+    }
+
     function loadState() {
       state.apiKey = localStorage.getItem('aps_apiKey') || '';
       state.projectName = localStorage.getItem('aps_projectName') || '';
@@ -189,6 +202,41 @@
       document.getElementById('api-key-input').value = state.apiKey;
       document.getElementById('project-name-input').value = state.projectName;
       document.getElementById('target-select').value = state.target;
+
+      var savedMessages = localStorage.getItem('aps_messages');
+      var savedFiles = localStorage.getItem('aps_files');
+      if (savedMessages) state.messages = JSON.parse(savedMessages);
+      if (savedFiles) state.files = JSON.parse(savedFiles);
+
+      if (state.messages.length > 0 || Object.keys(state.files).length > 0) {
+        document.getElementById('resume-panel').classList.remove('hidden');
+      }
+    }
+
+    function resumeSession() {
+      // Replay chat history into the UI
+      state.messages.forEach(function(msg) {
+        appendMessage(msg.role, typeof msg.content === 'string' ? msg.content : msg.content[0].text);
+      });
+      // If files exist, show View Results button
+      if (Object.keys(state.files).length > 0) {
+        FILE_DEFS.forEach(function(def, i) {
+          if (state.files[def.name]) {
+            setCardState(i, 'done');
+            document.getElementById('gen-preview-' + i).textContent = state.files[def.name];
+          }
+        });
+        document.getElementById('view-results-btn').classList.remove('hidden');
+      }
+      showScreen('interview');
+    }
+
+    function clearSession() {
+      localStorage.removeItem('aps_messages');
+      localStorage.removeItem('aps_files');
+      state.messages = [];
+      state.files = {};
+      document.getElementById('resume-panel').classList.add('hidden');
     }
 
     document.getElementById('api-key-input').addEventListener('input', function() {
@@ -279,6 +327,7 @@
           var reply = data.content[0].text;
           state.messages.push({ role: 'assistant', content: reply });
           appendMessage('assistant', reply);
+          saveSession();
         }
       } catch (err) {
         appendMessage('assistant', 'Error: ' + err.message);
@@ -372,6 +421,7 @@
             state.files[def.name] = content;
             document.getElementById('gen-preview-' + i).textContent = content;
             setCardState(i, 'done');
+            saveSession();
           }
         } catch (err) {
           document.getElementById('gen-preview-' + i).textContent = 'Error: ' + err.message;
@@ -432,6 +482,9 @@
       state.messages = [];
       state.files = {};
       state.activeTab = 'CLAUDE.md';
+      localStorage.removeItem('aps_messages');
+      localStorage.removeItem('aps_files');
+      document.getElementById('resume-panel').classList.add('hidden');
 
       // Reset chat
       var chatEl = document.getElementById('chat-messages');
