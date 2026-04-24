@@ -20,9 +20,6 @@
     <h1 class="text-2xl font-bold mb-2">Setup</h1>
     <p class="text-gray-400 mb-6">Enter your Anthropic API key to get started.</p>
 
-    <label class="block text-sm mb-1">Anthropic API Key</label>
-    <input id="api-key-input" type="password" placeholder="sk-ant-..." class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
-
     <label class="block text-sm mb-1">Project Name</label>
     <input id="project-name-input" type="text" placeholder="My Awesome App" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
 
@@ -36,9 +33,6 @@
     <div class="flex gap-3">
       <button onclick="showScreen('interview')" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
         Start Interview
-      </button>
-      <button class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">
-        Test Connection
       </button>
     </div>
 
@@ -175,7 +169,6 @@
   <script>
     // App state
     var state = {
-      apiKey: '',
       projectName: '',
       target: 'claude-code',
       messages: [],   // interview conversation history
@@ -184,7 +177,6 @@
     };
 
     function saveState() {
-      localStorage.setItem('aps_apiKey', state.apiKey);
       localStorage.setItem('aps_projectName', state.projectName);
       localStorage.setItem('aps_target', state.target);
     }
@@ -195,11 +187,9 @@
     }
 
     function loadState() {
-      state.apiKey = localStorage.getItem('aps_apiKey') || '';
       state.projectName = localStorage.getItem('aps_projectName') || '';
       state.target = localStorage.getItem('aps_target') || 'claude-code';
 
-      document.getElementById('api-key-input').value = state.apiKey;
       document.getElementById('project-name-input').value = state.projectName;
       document.getElementById('target-select').value = state.target;
 
@@ -238,11 +228,6 @@
       state.files = {};
       document.getElementById('resume-panel').classList.add('hidden');
     }
-
-    document.getElementById('api-key-input').addEventListener('input', function() {
-      state.apiKey = this.value;
-      saveState();
-    });
 
     document.getElementById('project-name-input').addEventListener('input', function() {
       state.projectName = this.value;
@@ -286,11 +271,6 @@
     }
 
     async function sendMessage() {
-      if (!state.apiKey) {
-        alert('Please enter your Anthropic API key on the Setup screen first.');
-        return;
-      }
-
       var input = document.getElementById('chat-input');
       var text = input.value.trim();
       if (!text) return;
@@ -301,14 +281,9 @@
       setInputLocked(true);
 
       try {
-        var res = await fetch('https://api.anthropic.com/v1/messages', {
+        var res = await fetch('http://localhost:3000/v1/messages', {
           method: 'POST',
-          headers: {
-            'x-api-key': state.apiKey,
-            'anthropic-version': '2023-06-01',
-            'content-type': 'application/json',
-            'anthropic-dangerous-direct-browser-access': 'true'
-          },
+          headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             model: 'claude-sonnet-4-5',
             max_tokens: 500,
@@ -369,10 +344,6 @@
     }
 
     async function generateScaffold() {
-      if (!state.apiKey) {
-        alert('Please enter your Anthropic API key on the Setup screen first.');
-        return;
-      }
       if (state.messages.length === 0) {
         alert('Please complete the interview first before generating.');
         return;
@@ -394,14 +365,9 @@
         document.getElementById('gen-preview-' + i).textContent = 'Generating...';
 
         try {
-          var res = await fetch('https://api.anthropic.com/v1/messages', {
+          var res = await fetch('http://localhost:3000/v1/messages', {
             method: 'POST',
-            headers: {
-              'x-api-key': state.apiKey,
-              'anthropic-version': '2023-06-01',
-              'content-type': 'application/json',
-              'anthropic-dangerous-direct-browser-access': 'true'
-            },
+            headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               model: 'claude-opus-4-5',
               max_tokens: 4000,
