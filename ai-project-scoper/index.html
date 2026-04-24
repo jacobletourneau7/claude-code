@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Project Scoper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+  <!-- NAV -->
+  <nav class="border-b border-gray-800 px-6 py-3 flex items-center gap-4">
+    <span class="font-bold text-lg">AI Project Scoper</span>
+    <span id="screen-label" class="text-sm text-gray-400">Setup</span>
+  </nav>
+
+  <!-- SCREEN 1: SETUP -->
+  <div id="screen-setup" class="max-w-lg mx-auto mt-20 px-6">
+    <h1 class="text-2xl font-bold mb-2">Setup</h1>
+    <p class="text-gray-400 mb-6">Enter your Anthropic API key to get started.</p>
+
+    <label class="block text-sm mb-1">Anthropic API Key</label>
+    <input id="api-key-input" type="password" placeholder="sk-ant-..." class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
+
+    <div class="flex gap-3">
+      <button onclick="showScreen('interview')" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
+        Start Interview
+      </button>
+      <button class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">
+        Test Connection
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: INTERVIEW -->
+  <div id="screen-interview" class="hidden flex h-[calc(100vh-52px)]">
+
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-gray-800 p-4 flex-shrink-0">
+      <h2 class="font-semibold mb-3 text-sm uppercase tracking-wide text-gray-400">Coverage</h2>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>What</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Who</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Why</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Stack</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>MVP</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Out of scope</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Deployment</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Data / Auth</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Integrations</li>
+        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Risks</li>
+      </ul>
+
+      <div class="mt-6">
+        <div class="text-xs text-gray-500 mb-1">Progress</div>
+        <div class="w-full bg-gray-800 rounded h-2">
+          <div class="bg-indigo-500 h-2 rounded" style="width: 0%"></div>
+        </div>
+        <div class="text-xs text-gray-500 mt-1">0 / 10</div>
+      </div>
+
+      <button onclick="showScreen('generation')" class="mt-6 w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded text-sm">
+        Generate Scaffold
+      </button>
+    </aside>
+
+    <!-- Chat area -->
+    <div class="flex-1 flex flex-col">
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div class="text-gray-400 text-sm">AI will ask you questions about your project here.</div>
+      </div>
+
+      <div class="border-t border-gray-800 p-4 flex gap-3">
+        <input type="text" placeholder="Describe your project idea..." class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 focus:outline-none text-sm" />
+        <button class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">Send</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCREEN 3: GENERATION -->
+  <div id="screen-generation" class="hidden max-w-3xl mx-auto mt-12 px-6">
+    <h1 class="text-2xl font-bold mb-2">Generating Scaffold</h1>
+    <p class="text-gray-400 mb-8">Building your 4 project files...</p>
+
+    <div class="space-y-4">
+
+      <!-- File card: CLAUDE.md -->
+      <div class="border border-gray-700 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-sm">CLAUDE.md</span>
+          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+        </div>
+        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
+          Waiting...
+        </div>
+      </div>
+
+      <!-- File card: tasks/todo.md -->
+      <div class="border border-gray-700 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-sm">tasks/todo.md</span>
+          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+        </div>
+        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
+          Waiting...
+        </div>
+      </div>
+
+      <!-- File card: docs/deployment.md -->
+      <div class="border border-gray-700 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-sm">docs/deployment.md</span>
+          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+        </div>
+        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
+          Waiting...
+        </div>
+      </div>
+
+      <!-- File card: docs/wiki.md -->
+      <div class="border border-gray-700 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-sm">docs/wiki.md</span>
+          <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
+        </div>
+        <div class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">
+          Waiting...
+        </div>
+      </div>
+
+    </div>
+
+    <button onclick="showScreen('results')" class="mt-8 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
+      View Results (placeholder)
+    </button>
+  </div>
+
+  <!-- SCREEN 4: RESULTS -->
+  <div id="screen-results" class="hidden max-w-4xl mx-auto mt-12 px-6">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">Results</h1>
+      <div class="flex gap-3">
+        <button class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">Download ZIP</button>
+        <button onclick="showScreen('setup')" class="border border-gray-600 hover:border-gray-400 px-4 py-2 rounded text-sm">New Project</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 border-b border-gray-800 mb-6">
+      <button class="px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400">CLAUDE.md</button>
+      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">tasks/todo.md</button>
+      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">docs/deployment.md</button>
+      <button class="px-4 py-2 text-sm text-gray-400 hover:text-gray-200">docs/wiki.md</button>
+    </div>
+
+    <!-- Tab content -->
+    <div class="relative">
+      <button class="absolute top-3 right-3 text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded">Copy</button>
+      <pre class="bg-gray-900 rounded-lg p-6 text-sm font-mono text-gray-300 overflow-x-auto min-h-64">
+# CLAUDE.md
+
+(Generated content will appear here)
+      </pre>
+    </div>
+  </div>
+
+  <script>
+    function showScreen(name) {
+      ['setup', 'interview', 'generation', 'results'].forEach(function(s) {
+        var el = document.getElementById('screen-' + s);
+        if (el) el.classList.add('hidden');
+      });
+      var target = document.getElementById('screen-' + name);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('screen-label').textContent =
+        name.charAt(0).toUpperCase() + name.slice(1);
+    }
+  </script>
+
+</body>
+</html>
