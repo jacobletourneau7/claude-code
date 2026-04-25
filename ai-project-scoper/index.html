@@ -21,7 +21,9 @@
     <p class="text-gray-400 mb-6">Configure your project before starting the interview.</p>
 
     <label class="block text-sm mb-1">Project Name</label>
-    <input id="project-name-input" type="text" placeholder="My Awesome App" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
+    <input id="project-name-input" type="text" placeholder="My Awesome App" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-1 focus:outline-none" />
+    <p id="name-warning" class="hidden text-red-400 text-xs mb-3">Please enter a project name before starting.</p>
+    <div class="mb-4"></div>
 
     <label class="block text-sm mb-1">Target Agent</label>
     <select id="target-select" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-6 focus:outline-none">
@@ -31,7 +33,7 @@
     </select>
 
     <div class="flex gap-3">
-      <button onclick="showScreen('interview')" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
+      <button onclick="startInterview()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
         Start Interview
       </button>
     </div>
@@ -46,45 +48,24 @@
   </div>
 
   <!-- SCREEN 2: INTERVIEW -->
-  <div id="screen-interview" class="hidden flex h-[calc(100vh-52px)]">
+  <div id="screen-interview" class="hidden flex flex-col h-[calc(100vh-52px)]">
 
-    <!-- Sidebar -->
-    <aside class="w-64 border-r border-gray-800 p-4 flex-shrink-0">
-      <h2 class="font-semibold mb-3 text-sm uppercase tracking-wide text-gray-400">Coverage</h2>
-      <ul class="space-y-2 text-sm">
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>What</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Who</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Why</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Stack</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>MVP</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Out of scope</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Deployment</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Data / Auth</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Integrations</li>
-        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-600"></span>Risks</li>
-      </ul>
-
-      <div class="mt-6">
-        <div class="text-xs text-gray-500 mb-1">Progress</div>
-        <div class="w-full bg-gray-800 rounded h-2">
-          <div class="bg-indigo-500 h-2 rounded" style="width: 0%"></div>
-        </div>
-        <div class="text-xs text-gray-500 mt-1">0 / 10</div>
-      </div>
-
-      <button onclick="generateScaffold()" class="mt-6 w-full bg-green-700 hover:bg-green-600 px-3 py-2 rounded text-sm">
+    <!-- Toolbar -->
+    <div class="border-b border-gray-800 px-6 py-2 flex justify-between items-center flex-shrink-0">
+      <span class="text-xs text-gray-500">Answer the AI's questions, then generate your scaffold files when ready.</span>
+      <button id="gen-scaffold-btn" onclick="generateScaffold()" class="bg-green-700 hover:bg-green-600 px-4 py-2 rounded text-sm">
         Generate Scaffold
       </button>
-    </aside>
+    </div>
 
     <!-- Chat area -->
-    <div class="flex-1 flex flex-col">
+    <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
       <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
-        <div class="chat-placeholder text-gray-400 text-sm">Describe your project idea and the AI will ask you questions.</div>
+        <div class="chat-placeholder text-gray-400 text-sm">Starting interview...</div>
       </div>
 
-      <div class="border-t border-gray-800 p-4 flex gap-3">
-        <input id="chat-input" type="text" placeholder="Describe your project idea..." class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 focus:outline-none text-sm" />
+      <div class="border-t border-gray-800 p-4 flex gap-3 flex-shrink-0">
+        <input id="chat-input" type="text" placeholder="Type your answer..." class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-2 focus:outline-none text-sm" />
         <button id="send-btn" onclick="sendMessage()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">Send</button>
       </div>
     </div>
@@ -133,6 +114,8 @@
       activeTab: ''
     };
 
+    var isGenerating = false;
+
     function saveState() {
       localStorage.setItem('aps_projectName', state.projectName);
       localStorage.setItem('aps_target', state.target);
@@ -160,21 +143,24 @@
       }
     }
 
+    function startInterview() {
+      if (!state.projectName.trim()) {
+        document.getElementById('name-warning').classList.remove('hidden');
+        document.getElementById('project-name-input').focus();
+        return;
+      }
+      document.getElementById('name-warning').classList.add('hidden');
+      showScreen('interview');
+    }
+
     function resumeSession() {
+      if (Object.keys(state.files).length > 0) {
+        showScreen('results');
+        return;
+      }
       state.messages.forEach(function(msg) {
         appendMessage(msg.role, typeof msg.content === 'string' ? msg.content : msg.content[0].text);
       });
-      if (Object.keys(state.files).length > 0) {
-        var fileDefs = getFileDefs(state.target, state.projectName);
-        renderGenCards(fileDefs);
-        fileDefs.forEach(function(def, i) {
-          if (state.files[def.name]) {
-            setCardState(i, 'done');
-            document.getElementById('gen-preview-' + i).textContent = state.files[def.name];
-          }
-        });
-        document.getElementById('view-results-btn').classList.remove('hidden');
-      }
       showScreen('interview');
     }
 
@@ -189,6 +175,9 @@
     document.getElementById('project-name-input').addEventListener('input', function() {
       state.projectName = this.value;
       saveState();
+      if (this.value.trim()) {
+        document.getElementById('name-warning').classList.add('hidden');
+      }
     });
 
     document.getElementById('target-select').addEventListener('change', function() {
@@ -267,7 +256,7 @@
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             model: 'claude-sonnet-4-6',
-            max_tokens: 500,
+            max_tokens: 1024,
             system: [{ type: 'text', text: getInterviewSystem(), cache_control: { type: 'ephemeral' } }],
             messages: state.messages
           })
@@ -278,6 +267,9 @@
         if (!res.ok) {
           var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
           appendMessage('assistant', 'Error: ' + errMsg);
+          state.messages.pop();
+        } else if (!data.content || !data.content[0] || !data.content[0].text) {
+          appendMessage('assistant', 'Error: Empty response from API');
           state.messages.pop();
         } else {
           var reply = data.content[0].text;
@@ -376,10 +368,15 @@
     }
 
     async function generateScaffold() {
+      if (isGenerating) return;
       if (state.messages.length === 0) {
         alert('Please complete the interview first before generating.');
         return;
       }
+
+      isGenerating = true;
+      var genBtn = document.getElementById('gen-scaffold-btn');
+      if (genBtn) { genBtn.disabled = true; genBtn.textContent = 'Generating...'; }
 
       var fileDefs = getFileDefs(state.target, state.projectName);
 
@@ -401,43 +398,52 @@
         return m;
       });
 
-      for (var i = 0; i < fileDefs.length; i++) {
-        var def = fileDefs[i];
-        setCardState(i, 'writing');
-        document.getElementById('gen-preview-' + i).textContent = 'Generating...';
+      try {
+        for (var i = 0; i < fileDefs.length; i++) {
+          var def = fileDefs[i];
+          setCardState(i, 'writing');
+          document.getElementById('gen-preview-' + i).textContent = 'Generating...';
 
-        try {
-          var res = await fetch('/v1/messages', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              model: 'claude-opus-4-7',
-              max_tokens: 4000,
-              system: [{ type: 'text', text: def.system, cache_control: { type: 'ephemeral' } }],
-              messages: cachedMessages
-            })
-          });
+          try {
+            var res = await fetch('/v1/messages', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                model: 'claude-opus-4-7',
+                max_tokens: 8000,
+                system: [{ type: 'text', text: def.system, cache_control: { type: 'ephemeral' } }],
+                messages: cachedMessages
+              })
+            });
 
-          var data = await res.json();
+            var data = await res.json();
 
-          if (!res.ok) {
-            var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
-            document.getElementById('gen-preview-' + i).textContent = 'Error: ' + errMsg;
+            if (!res.ok) {
+              var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
+              document.getElementById('gen-preview-' + i).textContent = 'Error: ' + errMsg;
+              setCardState(i, 'error');
+            } else if (!data.content || !data.content[0] || !data.content[0].text) {
+              document.getElementById('gen-preview-' + i).textContent = 'Error: Empty response from API';
+              setCardState(i, 'error');
+            } else {
+              var content = data.content[0].text;
+              state.files[def.name] = content;
+              document.getElementById('gen-preview-' + i).textContent = content;
+              setCardState(i, 'done');
+              saveSession();
+            }
+          } catch (err) {
+            document.getElementById('gen-preview-' + i).textContent = 'Error: ' + err.message;
             setCardState(i, 'error');
-          } else {
-            var content = data.content[0].text;
-            state.files[def.name] = content;
-            document.getElementById('gen-preview-' + i).textContent = content;
-            setCardState(i, 'done');
-            saveSession();
           }
-        } catch (err) {
-          document.getElementById('gen-preview-' + i).textContent = 'Error: ' + err.message;
-          setCardState(i, 'error');
         }
-      }
 
-      document.getElementById('view-results-btn').classList.remove('hidden');
+        document.getElementById('gen-subtitle').textContent = 'Done! Click View Results to see your files.';
+        document.getElementById('view-results-btn').classList.remove('hidden');
+      } finally {
+        isGenerating = false;
+        if (genBtn) { genBtn.disabled = false; genBtn.textContent = 'Generate Scaffold'; }
+      }
     }
 
     // --- Results ---
@@ -470,14 +476,29 @@
       document.getElementById('results-content').textContent = state.files[name] || '(not generated)';
     }
 
+    function fallbackCopy(text, callback) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); callback(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
     function copyActive() {
       var content = state.files[state.activeTab] || '';
       if (!content) return;
-      navigator.clipboard.writeText(content).then(function() {
-        var btn = document.getElementById('copy-btn');
+      var btn = document.getElementById('copy-btn');
+      function onCopied() {
         btn.textContent = 'Copied!';
         setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
-      });
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(content).then(onCopied).catch(function() { fallbackCopy(content, onCopied); });
+      } else {
+        fallbackCopy(content, onCopied);
+      }
     }
 
     async function downloadZip() {
@@ -493,7 +514,10 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'project-scaffold.zip';
+      var slug = state.projectName
+        ? state.projectName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') + '-scaffold'
+        : 'project-scaffold';
+      a.download = slug + '.zip';
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -507,7 +531,7 @@
       document.getElementById('resume-panel').classList.add('hidden');
 
       var chatEl = document.getElementById('chat-messages');
-      chatEl.innerHTML = '<div class="chat-placeholder text-gray-400 text-sm">Describe your project idea and the AI will ask you questions.</div>';
+      chatEl.innerHTML = '<div class="chat-placeholder text-gray-400 text-sm">Starting interview...</div>';
 
       document.getElementById('gen-cards').innerHTML = '';
       document.getElementById('view-results-btn').classList.add('hidden');
@@ -524,6 +548,10 @@
       if (target) target.classList.remove('hidden');
       document.getElementById('screen-label').textContent =
         name.charAt(0).toUpperCase() + name.slice(1);
+
+      if (name === 'interview' && state.messages.length === 0) {
+        appendMessage('assistant', 'Hi! Tell me about "' + state.projectName + '" — what does it do, and what problem does it solve?');
+      }
       if (name === 'results') {
         renderResultsTabs();
         showTab(state.activeTab || Object.keys(state.files)[0] || '');
