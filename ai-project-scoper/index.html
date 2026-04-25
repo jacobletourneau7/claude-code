@@ -18,7 +18,7 @@
   <!-- SCREEN 1: SETUP -->
   <div id="screen-setup" class="max-w-lg mx-auto mt-20 px-6">
     <h1 class="text-2xl font-bold mb-2">Setup</h1>
-    <p class="text-gray-400 mb-6">Enter your Anthropic API key to get started.</p>
+    <p class="text-gray-400 mb-6">Configure your project before starting the interview.</p>
 
     <label class="block text-sm mb-1">Project Name</label>
     <input id="project-name-input" type="text" placeholder="My Awesome App" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 mb-4 focus:outline-none" />
@@ -94,47 +94,9 @@
   <!-- SCREEN 3: GENERATION -->
   <div id="screen-generation" class="hidden max-w-3xl mx-auto mt-12 px-6">
     <h1 class="text-2xl font-bold mb-2">Generating Scaffold</h1>
-    <p class="text-gray-400 mb-8">Building your 4 project files...</p>
+    <p id="gen-subtitle" class="text-gray-400 mb-8">Building your project files...</p>
 
-    <div class="space-y-4">
-
-      <!-- File card: CLAUDE.md -->
-      <div class="border border-gray-700 rounded-lg p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-sm">CLAUDE.md</span>
-          <span id="gen-badge-0" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
-        </div>
-        <div id="gen-preview-0" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
-      </div>
-
-      <!-- File card: tasks/todo.md -->
-      <div class="border border-gray-700 rounded-lg p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-sm">tasks/todo.md</span>
-          <span id="gen-badge-1" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
-        </div>
-        <div id="gen-preview-1" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
-      </div>
-
-      <!-- File card: docs/deployment.md -->
-      <div class="border border-gray-700 rounded-lg p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-sm">docs/deployment.md</span>
-          <span id="gen-badge-2" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
-        </div>
-        <div id="gen-preview-2" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
-      </div>
-
-      <!-- File card: docs/wiki.md -->
-      <div class="border border-gray-700 rounded-lg p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-sm">docs/wiki.md</span>
-          <span id="gen-badge-3" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>
-        </div>
-        <div id="gen-preview-3" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>
-      </div>
-
-    </div>
+    <div id="gen-cards" class="space-y-4"></div>
 
     <button id="view-results-btn" onclick="showScreen('results')" class="hidden mt-8 bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded text-sm">
       View Results
@@ -152,12 +114,7 @@
     </div>
 
     <!-- Tabs -->
-    <div class="flex gap-1 border-b border-gray-800 mb-6">
-      <button id="tab-btn-0" onclick="showTab('CLAUDE.md')" class="px-4 py-2 text-sm">CLAUDE.md</button>
-      <button id="tab-btn-1" onclick="showTab('tasks/todo.md')" class="px-4 py-2 text-sm">tasks/todo.md</button>
-      <button id="tab-btn-2" onclick="showTab('docs/deployment.md')" class="px-4 py-2 text-sm">docs/deployment.md</button>
-      <button id="tab-btn-3" onclick="showTab('docs/wiki.md')" class="px-4 py-2 text-sm">docs/wiki.md</button>
-    </div>
+    <div id="results-tabs" class="flex gap-1 border-b border-gray-800 mb-6"></div>
 
     <!-- Tab content -->
     <div class="relative mb-12">
@@ -171,9 +128,9 @@
     var state = {
       projectName: '',
       target: 'claude-code',
-      messages: [],   // interview conversation history
-      files: {},      // generated file contents keyed by filename
-      activeTab: 'CLAUDE.md'
+      messages: [],
+      files: {},
+      activeTab: ''
     };
 
     function saveState() {
@@ -204,13 +161,13 @@
     }
 
     function resumeSession() {
-      // Replay chat history into the UI
       state.messages.forEach(function(msg) {
         appendMessage(msg.role, typeof msg.content === 'string' ? msg.content : msg.content[0].text);
       });
-      // If files exist, show View Results button
       if (Object.keys(state.files).length > 0) {
-        FILE_DEFS.forEach(function(def, i) {
+        var fileDefs = getFileDefs(state.target, state.projectName);
+        renderGenCards(fileDefs);
+        fileDefs.forEach(function(def, i) {
           if (state.files[def.name]) {
             setCardState(i, 'done');
             document.getElementById('gen-preview-' + i).textContent = state.files[def.name];
@@ -239,19 +196,43 @@
       saveState();
     });
 
+    // --- Interview system prompt ---
+
+    function getInterviewSystem() {
+      var agentLabel = state.target === 'codex' ? 'Codex CLI'
+        : state.target === 'both' ? 'Claude Code and Codex CLI'
+        : 'Claude Code';
+      var fileLabel = state.target === 'codex' ? 'AGENTS.md'
+        : state.target === 'both' ? 'CLAUDE.md and AGENTS.md'
+        : 'CLAUDE.md';
+      return 'You are an expert software architect conducting a project scoping interview. ' +
+        'The project is called "' + (state.projectName || 'untitled') + '" and the target AI coding agent is ' + agentLabel + '. ' +
+        'Your goal is to gather all information needed to generate these scaffold files: ' + fileLabel + ', tasks/todo.md, docs/deployment.md, and docs/wiki.md.\n\n' +
+        'Conduct the interview conversationally — ask one or two focused questions at a time. Cover these topics systematically:\n' +
+        '1. What the project does (purpose and core functionality)\n' +
+        '2. Who the target users are\n' +
+        '3. Why it\'s being built (goals, motivation)\n' +
+        '4. The tech stack (languages, frameworks, databases, hosting)\n' +
+        '5. The MVP scope (what is and isn\'t included)\n' +
+        '6. Out-of-scope items\n' +
+        '7. Deployment target and environment\n' +
+        '8. Data model and authentication approach\n' +
+        '9. Third-party integrations\n' +
+        '10. Known risks or constraints\n\n' +
+        'Be conversational and encouraging. Ask follow-up questions when answers are vague. ' +
+        'When you have gathered sufficient detail on all topics, end your message with: ' +
+        '"I have enough information to generate your scaffold files. Click **Generate Scaffold** when you\'re ready."';
+    }
+
     // --- Chat helpers ---
 
     function appendMessage(role, text) {
       var container = document.getElementById('chat-messages');
-
-      // Remove placeholder on first real message
       var placeholder = container.querySelector('.chat-placeholder');
       if (placeholder) placeholder.remove();
 
       var wrap = document.createElement('div');
-      wrap.className = role === 'user'
-        ? 'flex justify-end'
-        : 'flex justify-start';
+      wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
 
       var bubble = document.createElement('div');
       bubble.className = role === 'user'
@@ -285,8 +266,9 @@
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            model: 'claude-sonnet-4-5',
+            model: 'claude-sonnet-4-6',
             max_tokens: 500,
+            system: [{ type: 'text', text: getInterviewSystem(), cache_control: { type: 'ephemeral' } }],
             messages: state.messages
           })
         });
@@ -296,7 +278,6 @@
         if (!res.ok) {
           var errMsg = (data.error && data.error.message) ? data.error.message : 'API error ' + res.status;
           appendMessage('assistant', 'Error: ' + errMsg);
-          // Remove the failed user message so history stays clean
           state.messages.pop();
         } else {
           var reply = data.content[0].text;
@@ -313,30 +294,81 @@
       document.getElementById('chat-input').focus();
     }
 
+    // --- File definitions ---
+
+    function getFileDefs(target, projectName) {
+      var name = projectName || 'this project';
+      var ctx = 'You are an expert software architect. Based on the project interview transcript provided, generate';
+
+      var claudeMd = {
+        name: 'CLAUDE.md',
+        system: ctx + ' a comprehensive CLAUDE.md file for the project "' + name + '". ' +
+          'This file is read by Claude Code (an AI coding agent) at the start of every session. ' +
+          'Include: project overview, tech stack, architecture decisions, key conventions, ' +
+          'file structure overview, and important notes for an AI working on this codebase. ' +
+          'Be specific and practical. Output only the markdown content, no commentary.'
+      };
+
+      var agentsMd = {
+        name: 'AGENTS.md',
+        system: ctx + ' a comprehensive AGENTS.md file for the project "' + name + '". ' +
+          'This file is read by Codex CLI (an AI coding agent) at the start of every session. ' +
+          'Include: project overview, tech stack, architecture decisions, key conventions, ' +
+          'file structure overview, and important notes for an AI working on this codebase. ' +
+          'Be specific and practical. Output only the markdown content, no commentary.'
+      };
+
+      var todo = {
+        name: 'tasks/todo.md',
+        system: ctx + ' a tasks/todo.md file for the project "' + name + '" containing a ' +
+          'prioritized task list for building this project. Group tasks into phases ' +
+          '(e.g. Setup, Core, Features, Polish). Use markdown checkboxes. ' +
+          'Be specific and actionable. Output only the markdown content, no commentary.'
+      };
+
+      var deployment = {
+        name: 'docs/deployment.md',
+        system: ctx + ' a docs/deployment.md file for the project "' + name + '". ' +
+          'Cover: prerequisites, environment variables, build steps, deployment targets ' +
+          '(based on what was discussed), and any CI/CD notes. ' +
+          'Be specific to this project. Output only the markdown content, no commentary.'
+      };
+
+      var wiki = {
+        name: 'docs/wiki.md',
+        system: ctx + ' a docs/wiki.md file for the project "' + name + '". ' +
+          'Include: project description, goals, target users, features list, out-of-scope items, ' +
+          'data model overview, integrations, and known risks. ' +
+          'This is the project reference document. Output only the markdown content, no commentary.'
+      };
+
+      if (target === 'codex') return [agentsMd, todo, deployment, wiki];
+      if (target === 'both') return [claudeMd, agentsMd, todo, deployment, wiki];
+      return [claudeMd, todo, deployment, wiki];
+    }
+
     // --- Generation ---
 
-    var FILE_DEFS = [
-      {
-        name: 'CLAUDE.md',
-        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a comprehensive CLAUDE.md file. This file is read by Claude Code (an AI coding agent) at the start of every session. Include: project overview, tech stack, architecture decisions, key conventions, file structure overview, and any important notes for an AI working on this codebase. Be specific and practical. Output only the markdown content, no commentary.'
-      },
-      {
-        name: 'tasks/todo.md',
-        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a tasks/todo.md file containing a prioritized task list for building this project. Group tasks into phases (e.g. Setup, Core, Features, Polish). Use markdown checkboxes. Be specific and actionable. Output only the markdown content, no commentary.'
-      },
-      {
-        name: 'docs/deployment.md',
-        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a docs/deployment.md file. Cover: prerequisites, environment variables, build steps, deployment targets (based on what was discussed), and any CI/CD notes. Be specific to this project. Output only the markdown content, no commentary.'
-      },
-      {
-        name: 'docs/wiki.md',
-        system: 'You are an expert software architect. Based on the project interview transcript provided, generate a docs/wiki.md file. Include: project description, goals, target users, features list, out-of-scope items, data model overview, integrations, and known risks. This is the project reference document. Output only the markdown content, no commentary.'
-      }
-    ];
+    function renderGenCards(fileDefs) {
+      var cardsEl = document.getElementById('gen-cards');
+      cardsEl.innerHTML = '';
+      fileDefs.forEach(function(def, i) {
+        var card = document.createElement('div');
+        card.className = 'border border-gray-700 rounded-lg p-4';
+        card.innerHTML =
+          '<div class="flex items-center justify-between mb-2">' +
+            '<span class="font-mono text-sm">' + def.name + '</span>' +
+            '<span id="gen-badge-' + i + '" class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded">queued</span>' +
+          '</div>' +
+          '<div id="gen-preview-' + i + '" class="bg-gray-900 rounded p-3 text-xs text-gray-500 font-mono h-16 overflow-hidden">Waiting...</div>';
+        cardsEl.appendChild(card);
+      });
+    }
 
     function setCardState(index, status) {
       var badge = document.getElementById('gen-badge-' + index);
       var preview = document.getElementById('gen-preview-' + index);
+      if (!badge) return;
       var colors = { queued: 'text-gray-500 bg-gray-800', writing: 'text-yellow-400 bg-yellow-900', done: 'text-green-400 bg-green-900', error: 'text-red-400 bg-red-900' };
       badge.className = 'text-xs px-2 py-0.5 rounded ' + (colors[status] || colors.queued);
       badge.textContent = status;
@@ -349,18 +381,28 @@
         return;
       }
 
+      var fileDefs = getFileDefs(state.target, state.projectName);
+
       showScreen('generation');
       document.getElementById('view-results-btn').classList.add('hidden');
+      document.getElementById('gen-subtitle').textContent = 'Building your ' + fileDefs.length + ' project files...';
       state.files = {};
 
-      // Reset all cards
-      for (var i = 0; i < 4; i++) {
-        setCardState(i, 'queued');
-        document.getElementById('gen-preview-' + i).textContent = 'Waiting...';
-      }
+      renderGenCards(fileDefs);
 
-      for (var i = 0; i < FILE_DEFS.length; i++) {
-        var def = FILE_DEFS[i];
+      // Cache the interview transcript — same messages across all file generation calls
+      var cachedMessages = state.messages.map(function(m, idx) {
+        if (idx === state.messages.length - 1) {
+          return {
+            role: m.role,
+            content: [{ type: 'text', text: typeof m.content === 'string' ? m.content : m.content[0].text, cache_control: { type: 'ephemeral' } }]
+          };
+        }
+        return m;
+      });
+
+      for (var i = 0; i < fileDefs.length; i++) {
+        var def = fileDefs[i];
         setCardState(i, 'writing');
         document.getElementById('gen-preview-' + i).textContent = 'Generating...';
 
@@ -369,10 +411,10 @@
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
-              model: 'claude-opus-4-5',
+              model: 'claude-opus-4-7',
               max_tokens: 4000,
-              system: def.system,
-              messages: state.messages
+              system: [{ type: 'text', text: def.system, cache_control: { type: 'ephemeral' } }],
+              messages: cachedMessages
             })
           });
 
@@ -400,20 +442,32 @@
 
     // --- Results ---
 
-    var TAB_NAMES = ['CLAUDE.md', 'tasks/todo.md', 'docs/deployment.md', 'docs/wiki.md'];
+    function renderResultsTabs() {
+      var tabsEl = document.getElementById('results-tabs');
+      tabsEl.innerHTML = '';
+      Object.keys(state.files).forEach(function(name, i) {
+        var btn = document.createElement('button');
+        btn.id = 'tab-btn-' + i;
+        btn.className = name === state.activeTab
+          ? 'px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400'
+          : 'px-4 py-2 text-sm text-gray-400 hover:text-gray-200';
+        btn.textContent = name;
+        btn.onclick = function() { showTab(name); };
+        tabsEl.appendChild(btn);
+      });
+    }
 
     function showTab(name) {
       state.activeTab = name;
-      TAB_NAMES.forEach(function(t, i) {
+      Object.keys(state.files).forEach(function(fname, i) {
         var btn = document.getElementById('tab-btn-' + i);
-        if (t === name) {
-          btn.className = 'px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400';
-        } else {
-          btn.className = 'px-4 py-2 text-sm text-gray-400 hover:text-gray-200';
+        if (btn) {
+          btn.className = fname === name
+            ? 'px-4 py-2 text-sm border-b-2 border-indigo-500 text-indigo-400'
+            : 'px-4 py-2 text-sm text-gray-400 hover:text-gray-200';
         }
       });
-      var content = state.files[name] || '(not generated)';
-      document.getElementById('results-content').textContent = content;
+      document.getElementById('results-content').textContent = state.files[name] || '(not generated)';
     }
 
     function copyActive() {
@@ -432,7 +486,7 @@
         return;
       }
       var zip = new JSZip();
-      TAB_NAMES.forEach(function(name) {
+      Object.keys(state.files).forEach(function(name) {
         if (state.files[name]) zip.file(name, state.files[name]);
       });
       var blob = await zip.generateAsync({ type: 'blob' });
@@ -447,20 +501,15 @@
     function newProject() {
       state.messages = [];
       state.files = {};
-      state.activeTab = 'CLAUDE.md';
+      state.activeTab = '';
       localStorage.removeItem('aps_messages');
       localStorage.removeItem('aps_files');
       document.getElementById('resume-panel').classList.add('hidden');
 
-      // Reset chat
       var chatEl = document.getElementById('chat-messages');
       chatEl.innerHTML = '<div class="chat-placeholder text-gray-400 text-sm">Describe your project idea and the AI will ask you questions.</div>';
 
-      // Reset generation cards
-      for (var i = 0; i < 4; i++) {
-        setCardState(i, 'queued');
-        document.getElementById('gen-preview-' + i).textContent = 'Waiting...';
-      }
+      document.getElementById('gen-cards').innerHTML = '';
       document.getElementById('view-results-btn').classList.add('hidden');
 
       showScreen('setup');
@@ -475,10 +524,12 @@
       if (target) target.classList.remove('hidden');
       document.getElementById('screen-label').textContent =
         name.charAt(0).toUpperCase() + name.slice(1);
-      if (name === 'results') showTab(state.activeTab);
+      if (name === 'results') {
+        renderResultsTabs();
+        showTab(state.activeTab || Object.keys(state.files)[0] || '');
+      }
     }
 
-    // Enter key sends message
     document.getElementById('chat-input').addEventListener('keydown', function(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
