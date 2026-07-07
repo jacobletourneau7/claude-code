@@ -1,0 +1,156 @@
+/**
+ * SleepEaseTech — Session Logger
+ * Tracks snore episodes over a night session and persists history to
+ * localStorage for the morning report.
+ */
+
+const SESSIONS_STORAGE_KEY = 'sleepease.sessions';
+const EPISODE_MERGE_GAP_MS = 30000; // gaps under 30 s merge into one episode
+const MAX_STORED_SESSIONS = 14;
+
+class SessionLogger {
+  constructor() {
+    this.session = null;
+    this._openEpisode = null;
+  }
+
+  startSession(mode) {
+    this.session = {
+      id: Utils.uid(),
+      mode,
+      start: Date.now(),
+      end: null,
+      episodes: []
+    };
+    this._openEpisode = null;
+  }
+
+  /**
+   * Detector entered ACTIVE
+   */
+  onSnoreStart() {
+    if (!this.session) return;
+    const now = Date.now();
+    const last = this.session.episodes[this.session.episodes.length - 1];
+
+    if (!this._openEpisode && last && now - last.end < EPISODE_MERGE_GAP_MS) {
+      // Brief gap — resume the previous episode instead of opening a new one
+      this._openEpisode = last;
+      this._openEpisode.end = null;
+    } else if (!this._openEpisode) {
+      this._openEpisode = {
+        start: now,
+        end: null,
+        peakConfidence: 0,
+        meanLevelDb: null,
+        _levelTicks: 0
+      };
+      this.session.episodes.push(this._openEpisode);
+    }
+  }
+
+  /**
+   * Detector fully released (IDLE)
+   */
+  onSnoreEnd() {
+    if (this._openEpisode) {
+      this._openEpisode.end = Date.now();
+      this._openEpisode = null;
+      this._persist();
+    }
+  }
+
+  /**
+   * Per-tick stats while an episode is open
+   */
+  onTick(score, levelDb) {
+    const ep = this._openEpisode;
+    if (!ep) return;
+    ep.peakConfidence = Math.max(ep.peakConfidence, score);
+    ep._levelTicks = (ep._levelTicks || 0) + 1;
+    ep.meanLevelDb = ep.meanLevelDb === null || ep.meanLevelDb === undefined
+      ? levelDb
+      : ep.meanLevelDb + (levelDb - ep.meanLevelDb) / ep._levelTicks;
+  }
+
+  endSession() {
+    if (!this.session) return null;
+    if (this._openEpisode) {
+      this._openEpisode.end = Date.now();
+      this._openEpisode = null;
+    }
+    this.session.end = Date.now();
+    this._persist();
+    const finished = this.session;
+    this.session = null;
+    return finished;
+  }
+
+  /**
+   * Aggregate stats for the report
+   */
+  static summarize(session) {
+    const episodes = session.episodes.filter((e) => e.end);
+    const totalSnoreMs = episodes.reduce((sum, e) => sum + (e.end - e.start), 0);
+    const longest = episodes.reduce(
+      (best, e) => (e.end - e.start > (best ? best.end - best.start : 0) ? e : best),
+      null
+    );
+    return {
+      durationMs: (session.end || Date.now()) - session.start,
+      episodeCount: episodes.length,
+      totalSnoreMs,
+      longest,
+      episodes
+    };
+  }
+
+  /**
+   * Per-hour snore seconds for the report chart
+   */
+  static hourlyBreakdown(session) {
+    const end = session.end || Date.now();
+    const hours = Math.max(1, Math.ceil((end - session.start) / 3600000));
+    const buckets = new Array(hours).fill(0);
+    for (const ep of session.episodes) {
+      if (!ep.end) continue;
+      // Distribute episode time across the hour buckets it spans
+      let t = ep.start;
+      while (t < ep.end) {
+        const idx = Math.min(hours - 1, Math.floor((t - session.start) / 3600000));
+        const bucketEnd = session.start + (idx + 1) * 3600000;
+        const sliceEnd = Math.min(ep.end, bucketEnd);
+        buckets[idx] += (sliceEnd - t) / 1000;
+        t = sliceEnd;
+      }
+    }
+    return buckets;
+  }
+
+  _persist() {
+    if (!this.session) return;
+    const all = Utils.loadJSON(SESSIONS_STORAGE_KEY, []);
+    const idx = all.findIndex((s) => s.id === this.session.id);
+    // Strip private counters before storage
+    const clean = {
+      ...this.session,
+      episodes: this.session.episodes.map(({ _levelTicks, ...e }) => e)
+    };
+    if (idx >= 0) all[idx] = clean;
+    else all.push(clean);
+    while (all.length > MAX_STORED_SESSIONS) all.shift();
+    Utils.saveJSON(SESSIONS_STORAGE_KEY, all);
+  }
+
+  static loadHistory() {
+    return Utils.loadJSON(SESSIONS_STORAGE_KEY, []);
+  }
+
+  static clearHistory() {
+    try {
+      localStorage.removeItem(SESSIONS_STORAGE_KEY);
+    } catch (e) {
+      /* non-fatal */
+    }
+  }
+}

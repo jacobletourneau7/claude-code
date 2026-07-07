@@ -1,0 +1,9 @@
+{
+  "name": "sleepease-tech",
+  "version": "1.0.0",
+  "description": "SleepEaseTech — snore-selective noise cancellation: detects snoring specifically and counteracts only that sound",
+  "scripts": {
+    "start": "npx serve . -p 3001 --cors",
+    "dev": "npx serve . -p 3001 --cors"
+  }
+}
