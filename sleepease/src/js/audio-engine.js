@@ -24,7 +24,7 @@ class AudioEngine {
   /**
    * Start capture. MUST be called from a user-gesture handler
    * (iOS requires the AudioContext to be resumed inside one).
-   * @param {'speaker'|'headphones'} mode
+   * @param {'speaker'|'headphones'|'headband'} mode
    * @param {function(Float32Array)} onSamples - raw mic chunks at native rate
    */
   async start(mode, onSamples) {
@@ -37,18 +37,20 @@ class AudioEngine {
       throw new Error('AudioWorklet is not supported in this browser. Please use a current Chrome, Safari (14.5+), Edge, or Firefox.');
     }
 
-    // Speaker mode: echoCancellation ON — the browser's AEC removes this
-    // device's own masking output from the mic before we analyze it
-    // (feedback-loop protection layer 1). Headphone mode: OFF — there is
-    // no acoustic path and AEC would degrade the passthrough signal.
+    // Speaker/headband modes: echoCancellation ON — the browser's AEC
+    // removes this device's own masking output from the mic before we
+    // analyze it (feedback-loop protection layer 1; a headband's on-ear
+    // drivers still leak into the room and reach the phone's mic).
+    // Headphone mode: OFF — there is no acoustic path and AEC would
+    // degrade the passthrough signal.
     //
-    // noiseSuppression must be OFF in both modes: browser noise suppression
+    // noiseSuppression must be OFF in all modes: browser noise suppression
     // targets exactly the stationary/periodic non-speech sound a snore is.
     // autoGainControl OFF: adaptive gain pumping would break the absolute
     // level thresholds and the masker's level calculation.
     const constraints = {
       audio: {
-        echoCancellation: mode === 'speaker',
+        echoCancellation: mode !== 'headphones',
         noiseSuppression: false,
         autoGainControl: false
       }

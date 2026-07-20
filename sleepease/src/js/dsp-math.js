@@ -185,6 +185,23 @@ const DspMath = {
   },
 
   /**
+   * Apply per-band dB offsets to a set of filter gains, clamping the
+   * result. Used to voice the masker for different output transducers
+   * (e.g. a sleep headband's thin flat drivers vs. a phone speaker).
+   * @param {number[]} gains - base per-band gains (dB)
+   * @param {number[]} offsetsDb - per-band offsets (dB)
+   * @param {number} minDb
+   * @param {number} maxDb
+   * @returns {number[]}
+   */
+  applyBandOffsets(gains, offsetsDb, minDb, maxDb) {
+    return gains.map((g, i) => {
+      const offset = offsetsDb[i] !== undefined ? offsetsDb[i] : 0;
+      return Math.min(maxDb, Math.max(minDb, g + offset));
+    });
+  },
+
+  /**
    * Expand per-band values to per-STFT-bin values by interpolating
    * linearly in log-frequency. Bins outside the band range get the
    * nearest band's value.

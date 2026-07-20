@@ -9,10 +9,30 @@
  * slew-limited to +2 dB per 10 s and hard-capped by the ceiling slider.
  */
 
+// Output-transducer voicings. 'headband' targets thin flat drivers lying
+// against the ears (sleep headband): they can't reproduce much below
+// ~150 Hz, so don't burn headroom there — high-pass the noise and tilt
+// the shaping toward where the drivers are efficient. Base level is
+// higher because the drivers sit directly on the ears; the ceiling
+// slider still hard-caps everything.
+const MASKER_VOICINGS = {
+  speaker: {
+    baseDb: -42,
+    highpassHz: 0,
+    bandOffsetsDb: [0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  headband: {
+    baseDb: -36,
+    highpassHz: 150,
+    bandOffsetsDb: [-10, -6, -2, 0, 1, 2, 2, 1]
+  }
+};
+
 class Masker {
-  constructor(ctx, profile) {
+  constructor(ctx, profile, voicing = 'speaker') {
     this.ctx = ctx;
     this.profile = profile;
+    this.voicing = MASKER_VOICINGS[voicing] || MASKER_VOICINGS.speaker;
 
     this.engaged = false;
     this.currentTargetDb = -60; // current mask level target (dBFS-ish)
@@ -41,6 +61,13 @@ class Masker {
     this.lowpass.type = 'lowpass';
     this.lowpass.frequency.value = 4000;
 
+    this.highpass = null;
+    if (this.voicing.highpassHz > 0) {
+      this.highpass = ctx.createBiquadFilter();
+      this.highpass.type = 'highpass';
+      this.highpass.frequency.value = this.voicing.highpassHz;
+    }
+
     this.maskGain = ctx.createGain();
     this.maskGain.gain.value = 0;
 
@@ -60,7 +87,12 @@ class Masker {
       node = f;
     }
     node.connect(this.lowpass);
-    this.lowpass.connect(this.maskGain);
+    if (this.highpass) {
+      this.lowpass.connect(this.highpass);
+      this.highpass.connect(this.maskGain);
+    } else {
+      this.lowpass.connect(this.maskGain);
+    }
     this.maskGain.connect(this.limiter);
     this.limiter.connect(this.ceilingGain);
     this.ceilingGain.connect(ctx.destination);
@@ -84,10 +116,16 @@ class Masker {
   }
 
   /**
-   * Refresh the filter bank from the learned profile
+   * Refresh the filter bank from the learned profile, voiced for the
+   * output transducer
    */
   applyProfile() {
-    const gains = this.profile.getFilterGains();
+    const gains = DspMath.applyBandOffsets(
+      this.profile.getFilterGains(),
+      this.voicing.bandOffsetsDb,
+      -12,
+      12
+    );
     const t = this.ctx.currentTime;
     this.filters.forEach((f, i) => f.gain.setTargetAtTime(gains[i], t, 0.5));
   }
@@ -97,9 +135,10 @@ class Masker {
    * room's ambient floor. Quiet snore → gentle mask; loud snore → more.
    */
   _desiredDb() {
-    // -42 dB base + 1 dB per dB of snore excess, capped well below unity;
-    // the ceiling gain stage applies the user's hard cap on top.
-    return Utils.clamp(-42 + this.profile.snoreExcessDb, -42, -6);
+    // Voicing base + 1 dB per dB of snore excess, capped well below
+    // unity; the ceiling gain stage applies the user's hard cap on top.
+    const base = this.voicing.baseDb;
+    return Utils.clamp(base + this.profile.snoreExcessDb, base, -6);
   }
 
   /**
@@ -124,7 +163,8 @@ class Masker {
     this.engaged = true;
     this.applyProfile();
     // τ=0.5 → ~1.5 s perceived attack: present before the next snore,
-    // never startling
+    // never startling. Also what makes Bluetooth output (sleep headband)
+    // viable — A2DP's 100-250 ms latency disappears inside this ramp.
     this.maskGain.gain.setTargetAtTime(
       Utils.dbToLinear(this.currentTargetDb),
       this.ctx.currentTime,

@@ -41,6 +41,7 @@
     volumeRow: document.getElementById('volumeRow'),
     strengthRow: document.getElementById('strengthRow'),
     headphoneHint: document.getElementById('headphoneHint'),
+    headbandHint: document.getElementById('headbandHint'),
     reportSection: document.getElementById('reportSection'),
     reportContainer: document.getElementById('reportContainer'),
     btnClearHistory: document.getElementById('btnClearHistory'),
@@ -66,10 +67,13 @@
   });
 
   function updateControlVisibility() {
-    el.ceilingRow.style.display = mode === 'speaker' ? '' : 'none';
+    // Speaker and headband modes both use the masker (ceiling control);
+    // headphones mode uses the passthrough (volume + strength)
+    el.ceilingRow.style.display = mode !== 'headphones' ? '' : 'none';
     el.volumeRow.style.display = mode === 'headphones' ? '' : 'none';
     el.strengthRow.style.display = mode === 'headphones' ? '' : 'none';
     el.headphoneHint.style.display = mode === 'headphones' && !running ? '' : 'none';
+    el.headbandHint.style.display = mode === 'headband' && !running ? '' : 'none';
   }
 
   // ---- Sensitivity mapping: slider 0..100 → T_on 0.50..0.10 ----
@@ -105,13 +109,13 @@
       tOn: sliderToThreshold(Number(el.sensitivitySlider.value))
     });
 
-    if (mode === 'speaker') {
-      masker = new Masker(engine.ctx, profile);
-      masker.setCeiling(Number(el.ceilingSlider.value) / 100);
-    } else {
+    if (mode === 'headphones') {
       passthrough = new Passthrough(engine, profile);
       passthrough.setVolume(Number(el.volumeSlider.value) / 100);
       passthrough.setStrength(Number(el.strengthSlider.value) / 100);
+    } else {
+      masker = new Masker(engine.ctx, profile, mode === 'headband' ? 'headband' : 'speaker');
+      masker.setCeiling(Number(el.ceilingSlider.value) / 100);
     }
 
     detector.onStateChange = handleStateChange;
@@ -141,6 +145,7 @@
     el.livePanel.style.display = '';
     el.reportSection.style.display = 'none';
     el.headphoneHint.style.display = 'none';
+    el.headbandHint.style.display = 'none';
     el.modeCards.forEach((c) => c.classList.add('locked'));
     setStatus('listening', 'Listening');
 
@@ -190,7 +195,7 @@
       logger.onSnoreStart();
       if (masker) masker.engage();
       if (passthrough) passthrough.setSnoreActive(true);
-      setStatus('active', mode === 'speaker' ? 'Snoring — masking' : 'Snoring — cancelling');
+      setStatus('active', mode === 'headphones' ? 'Snoring — cancelling' : 'Snoring — masking');
     } else if (to === 'RELEASE') {
       if (masker) masker.release();
       if (passthrough) passthrough.setSnoreActive(false);

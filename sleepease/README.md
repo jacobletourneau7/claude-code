@@ -15,6 +15,7 @@ don't hear the snore, and nothing else is affected* — two real ways:
 |------|--------------|
 | **Speaker** (bedside) | When snoring is detected, the app plays masking noise spectrally shaped to *this snorer's* fingerprint, at the minimum effective level. It ramps in as an episode starts and fades to silence when it ends. |
 | **Headphones** (passthrough) | Wearing earbuds passively blocks the room; the app feeds room audio back through them in real time **with the snore's frequencies gated out**. Alarms, voices, and everything else still come through — a real "cone of silence" for snoring only. |
+| **Headband** (Bluetooth sleep headband) | Same snore-triggered masking as Speaker mode, streamed to a soft sleep headband's thin flat drivers and EQ-voiced for them (no wasted energy below 150 Hz, gentle presence lift, level suited to on-ear placement). The masking ramp is deliberately slower than Bluetooth latency, so A2DP works fine. |
 
 ## How it identifies snoring (and ignores everything else)
 
@@ -45,6 +46,15 @@ tap **Stop** for the night's report: total snore time, episodes, per-hour
 chart.
 
 Append `?debug=1` to the URL for live detector scores and test controls.
+
+## Hardware
+
+The SleepEaseTech **headband** — a cloth/velcro sleep headband with built-in
+flat Bluetooth speakers, purpose-built for snore-selective cancellation —
+is blueprinted in [`hardware/`](hardware/README.md): concept & market
+analysis, system architecture, a buildable-today MVP guide (this app is
+the brain), a custom-electronics roadmap, prior-art landscape, and a
+night-testing protocol.
 
 ## Tests
 

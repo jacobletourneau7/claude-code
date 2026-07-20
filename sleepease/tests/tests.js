@@ -176,6 +176,30 @@
     assertClose(out[512], 0, 1e-6, 'above-range clamp');
   });
 
+  // ---- applyBandOffsets (masker voicing) ----
+
+  test('applyBandOffsets: applies offsets per band', () => {
+    const out = Dsp.applyBandOffsets([8, 10, 12], [-10, 0, 2], -12, 12);
+    assert(out[0] === -2 && out[1] === 10 && out[2] === 12, `got ${out}`);
+  });
+
+  test('applyBandOffsets: clamps at both ends', () => {
+    const out = Dsp.applyBandOffsets([10, -10], [10, -10], -12, 12);
+    assert(out[0] === 12, 'upper clamp');
+    assert(out[1] === -12, 'lower clamp');
+  });
+
+  test('applyBandOffsets: zero offsets are identity', () => {
+    const gains = [8, 10, 12, 10, 7, 3, 0, 0];
+    const out = Dsp.applyBandOffsets(gains, [0, 0, 0, 0, 0, 0, 0, 0], -12, 12);
+    assert(out.every((v, i) => v === gains[i]), 'identity');
+  });
+
+  test('applyBandOffsets: missing offsets treated as zero', () => {
+    const out = Dsp.applyBandOffsets([5, 6, 7], [1], -12, 12);
+    assert(out[0] === 6 && out[1] === 6 && out[2] === 7, `got ${out}`);
+  });
+
   // ---- State machine ----
 
   function makeMachine(opts) {

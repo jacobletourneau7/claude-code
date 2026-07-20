@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" font-family="Inter, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8B5CF6"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="420" rx="12" fill="#0a0a14"/>
+  <text x="420" y="34" text-anchor="middle" fill="#e8e8f0" font-size="17" font-weight="700">SleepEaseTech MVP — phone as the brain</text>
+
+  <!-- Snorer -->
+  <g>
+    <circle cx="110" cy="200" r="46" fill="#12121f" stroke="#33335a" stroke-width="1.5"/>
+    <circle cx="95" cy="190" r="4" fill="#686880"/>
+    <path d="M88 214 Q110 226 132 212" stroke="#686880" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text x="110" y="272" text-anchor="middle" fill="#9898b0" font-size="13">Snorer</text>
+    <text x="146" y="160" fill="#F59E0B" font-size="15" font-weight="600">z</text>
+    <text x="158" y="146" fill="#F59E0B" font-size="18" font-weight="600">z</text>
+    <text x="172" y="130" fill="#F59E0B" font-size="21" font-weight="600">z</text>
+    <!-- sound waves -->
+    <path d="M168 186 Q180 200 168 214" stroke="#F59E0B" stroke-width="2" fill="none"/>
+    <path d="M184 178 Q200 200 184 222" stroke="#F59E0B" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M200 170 Q220 200 200 230" stroke="#F59E0B" stroke-width="2" fill="none" opacity="0.45"/>
+  </g>
+
+  <!-- Phone -->
+  <g>
+    <rect x="250" y="90" width="240" height="220" rx="14" fill="#12121f" stroke="#8B5CF6" stroke-width="2"/>
+    <rect x="345" y="98" width="50" height="5" rx="2.5" fill="#33335a"/>
+    <text x="370" y="128" text-anchor="middle" fill="#e8e8f0" font-size="14" font-weight="700">Phone · SleepEase app</text>
+    <text x="370" y="148" text-anchor="middle" fill="#8B5CF6" font-size="11.5" font-weight="600">Headband mode</text>
+    <g fill="#9898b0" font-size="11.5">
+      <text x="268" y="176">• Mic (or wired lav near snorer)</text>
+      <text x="268" y="196">• YAMNet ML + DSP rhythm detection</text>
+      <text x="268" y="216">• Hysteresis state machine</text>
+      <text x="268" y="236">• Snore-fingerprint masker</text>
+      <text x="268" y="256">• EQ voiced for thin flat drivers</text>
+      <text x="268" y="282" fill="#10B981" font-size="11">All audio processed on-device</text>
+    </g>
+  </g>
+  <line x1="222" y1="200" x2="246" y2="200" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Bluetooth arrow -->
+  <line x1="494" y1="200" x2="586" y2="200" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="540" y="184" text-anchor="middle" fill="#3B82F6" font-size="12" font-weight="600">Bluetooth A2DP</text>
+  <text x="540" y="222" text-anchor="middle" fill="#686880" font-size="10.5">~100–250 ms latency — fine:</text>
+  <text x="540" y="236" text-anchor="middle" fill="#686880" font-size="10.5">masking ramps over ~1.5 s</text>
+
+  <!-- Headband -->
+  <g>
+    <path d="M615 236 Q615 128 700 128 Q785 128 785 236" fill="none" stroke="#8B5CF6" stroke-width="14" stroke-linecap="round"/>
+    <path d="M615 236 Q615 128 700 128 Q785 128 785 236" fill="none" stroke="#22223a" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="622" cy="222" r="17" fill="#8B5CF6" opacity="0.9"/>
+    <circle cx="778" cy="222" r="17" fill="#8B5CF6" opacity="0.9"/>
+    <circle cx="622" cy="222" r="8" fill="#0a0a14"/>
+    <circle cx="778" cy="222" r="8" fill="#0a0a14"/>
+    <text x="700" y="266" text-anchor="middle" fill="#e8e8f0" font-size="13" font-weight="600">Sleep headband</text>
+    <text x="700" y="284" text-anchor="middle" fill="#9898b0" font-size="11">thin flat drivers over the ears</text>
+    <!-- velcro tab -->
+    <rect x="678" y="120" width="44" height="12" rx="4" fill="#F59E0B" opacity="0.85"/>
+    <text x="700" y="108" text-anchor="middle" fill="#F59E0B" font-size="10.5">velcro fit adjust</text>
+  </g>
+
+  <!-- Footer note -->
+  <rect x="70" y="330" width="700" height="60" rx="10" fill="#12121f" stroke="#33335a"/>
+  <text x="420" y="355" text-anchor="middle" fill="#9898b0" font-size="12">Silent until a snore is detected → spectrum-matched masking ramps in → fades out when the episode ends.</text>
+  <text x="420" y="375" text-anchor="middle" fill="#686880" font-size="11.5">No ear seal, no constant noise: alarms and voices stay audible all night.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" font-family="Inter, -apple-system, sans-serif">
+  <defs>
+    <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8B5CF6"/>
+    </marker>
+  </defs>
+
+  <rect width="840" height="470" rx="12" fill="#0a0a14"/>
+  <text x="420" y="34" text-anchor="middle" fill="#e8e8f0" font-size="17" font-weight="700">Roadmap — each stage ships, and de-risks the next</text>
+
+  <!-- Stage 1 -->
+  <rect x="36" y="60" width="240" height="290" rx="12" fill="#12121f" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="156" y="88" text-anchor="middle" fill="#8B5CF6" font-size="13" font-weight="700">STAGE 1 · NOW</text>
+  <text x="156" y="108" text-anchor="middle" fill="#e8e8f0" font-size="13" font-weight="600">Phone-brain MVP</text>
+  <g fill="#9898b0" font-size="11">
+    <text x="52" y="136">• Phone mic + SleepEase app</text>
+    <text x="52" y="156">• Donor BT sleep headband</text>
+    <text x="52" y="176">• Snore-triggered masking</text>
+    <text x="52" y="196">• ~$0–75 in parts</text>
+  </g>
+  <rect x="52" y="216" width="208" height="60" rx="8" fill="#1a1a2e"/>
+  <text x="156" y="238" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">EXIT: 5+ nights logged, partner</text>
+  <text x="156" y="253" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">prefers masked nights, band</text>
+  <text x="156" y="268" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">worn until morning</text>
+  <text x="156" y="310" text-anchor="middle" fill="#686880" font-size="10.5">proves: detection + masking value</text>
+  <text x="156" y="330" text-anchor="middle" fill="#F59E0B" font-size="11" font-weight="600">masking only</text>
+
+  <!-- Stage 2 -->
+  <rect x="300" y="60" width="240" height="290" rx="12" fill="#12121f" stroke="#33335a" stroke-width="2"/>
+  <text x="420" y="88" text-anchor="middle" fill="#9898b0" font-size="13" font-weight="700">STAGE 2</text>
+  <text x="420" y="108" text-anchor="middle" fill="#e8e8f0" font-size="13" font-weight="600">Bedside hub</text>
+  <g fill="#9898b0" font-size="11">
+    <text x="316" y="136">• Pi Zero 2 W + I2S MEMS mic</text>
+    <text x="316" y="156">• Always-on, phone-free nights</text>
+    <text x="316" y="176">• aptX-LL / 2.4 GHz link (~40 ms)</text>
+    <text x="316" y="196">• ~$60–90 in parts</text>
+  </g>
+  <rect x="316" y="216" width="208" height="60" rx="8" fill="#1a1a2e"/>
+  <text x="420" y="238" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">EXIT: 30 unattended nights,</text>
+  <text x="420" y="253" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">alarm-audibility passthrough test,</text>
+  <text x="420" y="268" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">distilled classifier matches full</text>
+  <text x="420" y="310" text-anchor="middle" fill="#686880" font-size="10.5">proves: reliability + low latency</text>
+  <text x="420" y="330" text-anchor="middle" fill="#F59E0B" font-size="11" font-weight="600">+ snore-gated passthrough</text>
+
+  <!-- Stage 3 -->
+  <rect x="564" y="60" width="240" height="290" rx="12" fill="#12121f" stroke="#33335a" stroke-width="2"/>
+  <text x="684" y="88" text-anchor="middle" fill="#9898b0" font-size="13" font-weight="700">STAGE 3</text>
+  <text x="684" y="108" text-anchor="middle" fill="#e8e8f0" font-size="13" font-weight="600">Integrated band + pod</text>
+  <g fill="#9898b0" font-size="11">
+    <text x="580" y="136">• BT audio SoC with DSP</text>
+    <text x="580" y="156">  (QCC517x / Airoha AB1577)</text>
+    <text x="580" y="176">• Washable band, snap-in pod</text>
+    <text x="580" y="196">• On-chip detection, BLE app link</text>
+  </g>
+  <rect x="580" y="216" width="208" height="60" rx="8" fill="#1a1a2e"/>
+  <text x="684" y="238" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">EXIT: EVT pod on 10 users,</text>
+  <text x="684" y="253" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">BOM ≤ $35 @ 1k, 30 wash cycles</text>
+  <text x="684" y="268" text-anchor="middle" fill="#10B981" font-size="10.5" font-weight="600">(FTO search before this stage)</text>
+  <text x="684" y="310" text-anchor="middle" fill="#686880" font-size="10.5">proves: manufacturable product</text>
+  <text x="684" y="330" text-anchor="middle" fill="#F59E0B" font-size="11" font-weight="600">+ on-chip ANC assist (100–400 Hz)</text>
+
+  <line x1="278" y1="205" x2="298" y2="205" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#ra)"/>
+  <line x1="542" y1="205" x2="562" y2="205" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#ra)"/>
+
+  <!-- Latency arrow -->
+  <line x1="60" y1="404" x2="780" y2="404" stroke="#3B82F6" stroke-width="2.5" marker-end="url(#ra)"/>
+  <text x="420" y="386" text-anchor="middle" fill="#3B82F6" font-size="12" font-weight="600">audio path latency shrinks each stage → new mechanisms unlock</text>
+  <g fill="#9898b0" font-size="11" text-anchor="middle">
+    <text x="156" y="428">A2DP ~100–250 ms</text>
+    <text x="156" y="444">1.5 s mask ramp hides it</text>
+    <text x="420" y="428">low-latency link ~40 ms</text>
+    <text x="420" y="444">gated passthrough viable</text>
+    <text x="684" y="428">on-chip ~0 ms</text>
+    <text x="684" y="444">feed-forward ANC assist</text>
+  </g>
+</svg>
