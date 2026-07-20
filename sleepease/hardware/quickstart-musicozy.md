@@ -16,25 +16,24 @@ soldering, no teardown — it works as a plain Bluetooth speaker.
 > If your instinct was to put the band on the *snorer* — that's the Stage-2
 > "bedside hub" architecture, not this one. For tonight, you wear it.
 
-## Get the app on your phone (do this once)
+## Get the app on your phone
 
-The app needs a **secure (https://) web address** to use the microphone.
-Opening it from a laptop over Wi-Fi (an `http://192.168.x.x` address) will
-load the page but the **mic will be silently blocked** — so host it once at
-a real https URL:
+**✅ Already hosted for you — the app is live at:**
 
-**Recommended — GitHub Pages (free, permanent):**
-1. On a computer, go to the repo on GitHub → **Settings → Pages**.
-2. Source: **Deploy from a branch** → Branch:
-   `claude/sleepeastech-snoring-cancellation-vlll5q` → Folder: **/ (root)** →
-   **Save**.
-3. Wait ~1 minute. Your app is now at:
-   `https://<your-username>.github.io/<repo>/sleepease/`
-4. Open that URL in your phone's browser, grant the mic permission, and use
-   **Share → Add to Home Screen** so it launches like a real app.
+### `https://jacobletourneau7.github.io/claude-code/`
 
-(Any static https host works — Netlify "drag-and-drop the `sleepease`
-folder", Vercel, Cloudflare Pages — if you prefer not to use Pages.)
+Open that URL in your phone's browser, grant the microphone permission, and
+use **Share → Add to Home Screen** so it launches like a real app.
+
+The app needs a **secure (https://) web address** to use the microphone —
+which is exactly what that URL is. (Opening it from a laptop over Wi-Fi at
+an `http://192.168.x.x` address would load the page but the **mic would be
+silently blocked**, so use the https link above.)
+
+**How it stays updated:** a GitHub Actions workflow
+(`.github/workflows/deploy-sleepease-pages.yml`) redeploys the site
+automatically every time the `sleepease` branch is pushed. To manage it,
+go to the repo → **Settings → Pages** (source is "GitHub Actions").
 
 ## Every night (30 seconds)
 
