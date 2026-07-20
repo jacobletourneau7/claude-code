@@ -16,6 +16,7 @@ voices, and the rest of the world stay audible.
 
 | Doc | What's in it |
 |-----|--------------|
+| [Quick Start — Musicozy](quickstart-musicozy.md) | **Start here if you own a Musicozy band** — get it on your phone and running tonight |
 | [01 — Concept & Market](01-concept-and-market.md) | The problem, the competitive landscape, and why snore-*selective* is the gap |
 | [02 — System Architecture](02-system-architecture.md) | Signal chains for the three build stages, and the physics that shapes them |
 | [03 — MVP Build Guide](03-mvp-build-guide.md) | Bill of materials with real parts and prices, assembly steps, first-night setup |
