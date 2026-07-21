@@ -156,8 +156,13 @@
     el.modeCards.forEach((c) => c.classList.add('locked'));
     setStatus('listening', 'Listening');
 
+    let heartbeatTick = 0;
     sessionTimer = setInterval(() => {
       el.sessionClock.textContent = Utils.formatClock((Date.now() - logger.session.start) / 1000);
+      // Heartbeat every 30 s: keeps the stored session's duration current
+      // so an interrupted night (tab discarded, phone slept) is still
+      // recoverable with an accurate length.
+      if (++heartbeatTick % 30 === 0) logger.heartbeat();
     }, 1000);
 
     if (debug) el.debugPanel.style.display = '';
@@ -449,6 +454,9 @@
   }
 
   // ---- Init ----
+  // Recover any session left incomplete by a crash/reload/tab-discard so
+  // it shows up in History instead of being lost.
+  SessionLogger.finalizeDangling();
   updateControlVisibility();
   setStatus('idle', 'Ready');
 })();

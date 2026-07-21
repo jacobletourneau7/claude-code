@@ -19,10 +19,26 @@ class SessionLogger {
       id: Utils.uid(),
       mode,
       start: Date.now(),
-      end: null,
+      end: Date.now(),
+      complete: false,
       episodes: []
     };
     this._openEpisode = null;
+    // Persist immediately so the session exists in storage from the very
+    // start — even if the tab is closed or killed before Stop, the night
+    // is recoverable (finalizeDangling on next load closes it cleanly).
+    this._persist();
+  }
+
+  /**
+   * Heartbeat — keep the stored session's end time and open-episode stats
+   * current, so an interrupted night still has an accurate duration.
+   * Call periodically while running.
+   */
+  heartbeat() {
+    if (!this.session) return;
+    this.session.end = Date.now();
+    this._persist();
   }
 
   /**
@@ -47,6 +63,9 @@ class SessionLogger {
       };
       this.session.episodes.push(this._openEpisode);
     }
+    // Persist on episode start too (not just end), so an episode in
+    // progress survives an interruption.
+    this._persist();
   }
 
   /**
@@ -80,10 +99,39 @@ class SessionLogger {
       this._openEpisode = null;
     }
     this.session.end = Date.now();
+    this.session.complete = true;
     this._persist();
     const finished = this.session;
     this.session = null;
     return finished;
+  }
+
+  /**
+   * On app startup, close out any session left incomplete by a crash,
+   * tab discard, or reload (no clean Stop). The heartbeat already kept
+   * `end` current; here we just close any open episode and mark it done
+   * so it renders cleanly in History.
+   */
+  static finalizeDangling() {
+    const all = Utils.loadJSON(SESSIONS_STORAGE_KEY, []);
+    let changed = false;
+    for (const session of all) {
+      if (session.complete) continue;
+      let lastTime = session.start;
+      for (const ep of session.episodes) {
+        if (ep.end) lastTime = Math.max(lastTime, ep.end);
+        else lastTime = Math.max(lastTime, ep.start);
+      }
+      if (session.end) lastTime = Math.max(lastTime, session.end);
+      for (const ep of session.episodes) {
+        if (!ep.end) ep.end = lastTime;
+      }
+      session.end = lastTime;
+      session.complete = true;
+      changed = true;
+    }
+    if (changed) Utils.saveJSON(SESSIONS_STORAGE_KEY, all);
+    return all.length;
   }
 
   /**
