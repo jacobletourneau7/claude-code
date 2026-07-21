@@ -146,6 +146,48 @@ class SessionLogger {
     return Utils.loadJSON(SESSIONS_STORAGE_KEY, []);
   }
 
+  /**
+   * Build a self-describing export payload for a session (raw data plus a
+   * computed summary), so a shared file is analyzable on its own.
+   */
+  static toExport(session) {
+    const summary = SessionLogger.summarize(session);
+    return {
+      app: 'SleepEaseTech',
+      exportVersion: 1,
+      session: {
+        id: session.id,
+        mode: session.mode,
+        start: session.start,
+        startISO: new Date(session.start).toISOString(),
+        end: session.end,
+        endISO: session.end ? new Date(session.end).toISOString() : null,
+        episodes: session.episodes
+      },
+      summary: {
+        durationSeconds: Math.round(summary.durationMs / 1000),
+        episodeCount: summary.episodeCount,
+        totalSnoreSeconds: Math.round(summary.totalSnoreMs / 1000),
+        longestEpisodeSeconds: summary.longest
+          ? Math.round((summary.longest.end - summary.longest.start) / 1000)
+          : 0
+      },
+      hourlySnoreSeconds: SessionLogger.hourlyBreakdown(session)
+    };
+  }
+
+  /**
+   * Export payload for the whole stored history.
+   */
+  static exportAll() {
+    return {
+      app: 'SleepEaseTech',
+      exportVersion: 1,
+      exportedAtISO: new Date().toISOString(),
+      sessions: SessionLogger.loadHistory().map((s) => SessionLogger.toExport(s))
+    };
+  }
+
   static clearHistory() {
     try {
       localStorage.removeItem(SESSIONS_STORAGE_KEY);

@@ -20,6 +20,7 @@
   let sessionTimer = null;
   let mode = 'speaker';
   let running = false;
+  let displayedSession = null; // session currently shown in the report panel
   const debug = Utils.queryParam('debug') === '1';
 
   // ---- Elements ----
@@ -44,6 +45,12 @@
     headbandHint: document.getElementById('headbandHint'),
     reportSection: document.getElementById('reportSection'),
     reportContainer: document.getElementById('reportContainer'),
+    reportTitle: document.getElementById('reportTitle'),
+    btnExportSession: document.getElementById('btnExportSession'),
+    historySection: document.getElementById('historySection'),
+    historyList: document.getElementById('historyList'),
+    btnHistory: document.getElementById('btnHistory'),
+    btnExportAll: document.getElementById('btnExportAll'),
     btnClearHistory: document.getElementById('btnClearHistory'),
     btnDim: document.getElementById('btnDim'),
     dimOverlay: document.getElementById('dimOverlay'),
@@ -182,11 +189,98 @@
     el.sessionClock.textContent = '00:00:00';
 
     if (session) {
-      report = report || new Report(el.reportContainer);
-      report.render(session);
-      el.reportSection.style.display = '';
+      showReport(session, 'Morning report');
     }
     updateControlVisibility();
+  }
+
+  // ---- Report + History ----
+  function showReport(session, title) {
+    displayedSession = session;
+    report = report || new Report(el.reportContainer);
+    report.render(session);
+    el.reportTitle.textContent = title;
+    el.historySection.style.display = 'none';
+    el.reportSection.style.display = '';
+    el.reportSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderHistory() {
+    const sessions = SessionLogger.loadHistory().slice().reverse(); // newest first
+    el.historyList.innerHTML = '';
+    el.btnExportAll.style.display = sessions.length ? '' : 'none';
+
+    if (!sessions.length) {
+      el.historyList.appendChild(
+        Utils.createElement('div', { className: 'report-empty' }, [
+          'No nights recorded yet. Run a session and tap Stop in the morning.'
+        ])
+      );
+      return;
+    }
+
+    for (const session of sessions) {
+      const s = SessionLogger.summarize(session);
+      const date = new Date(session.start);
+      const dateLabel = date.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const card = Utils.createElement('div', { className: 'history-card' }, [
+        Utils.createElement('div', { className: 'history-card-main' }, [
+          Utils.createElement('div', { className: 'history-date' }, [
+            `${dateLabel} · ${Utils.formatWallTime(date)}`
+          ]),
+          Utils.createElement('div', { className: 'history-stats' }, [
+            `${Utils.formatTimeShort(s.totalSnoreMs / 1000)} snoring · ` +
+              `${s.episodeCount} episode${s.episodeCount === 1 ? '' : 's'} · ` +
+              `${Utils.formatTimeShort(s.durationMs / 1000)} session`
+          ])
+        ]),
+        Utils.createElement('div', { className: 'history-card-actions' }, [
+          Utils.createElement(
+            'button',
+            {
+              className: 'btn btn-ghost btn-small',
+              onClick: () => showReport(session, `Report — ${dateLabel}`)
+            },
+            ['View']
+          ),
+          Utils.createElement(
+            'button',
+            {
+              className: 'btn btn-ghost btn-small',
+              onClick: () => exportSession(session)
+            },
+            ['Export']
+          )
+        ])
+      ]);
+      el.historyList.appendChild(card);
+    }
+  }
+
+  function toggleHistory() {
+    if (el.historySection.style.display === 'none') {
+      renderHistory();
+      el.historySection.style.display = '';
+      el.reportSection.style.display = 'none';
+      el.historySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      el.historySection.style.display = 'none';
+    }
+  }
+
+  async function exportSession(session) {
+    const date = new Date(session.start).toISOString().slice(0, 10);
+    const result = await Utils.shareOrDownloadJSON(
+      `sleepease-${date}.json`,
+      SessionLogger.toExport(session)
+    );
+    if (result === 'downloaded') Utils.showToast('Saved the night as a JSON file', 'success');
+    else if (result === 'shared') Utils.showToast('Shared', 'success');
   }
 
   // ---- Detection wiring ----
@@ -268,10 +362,31 @@
   });
 
   // ---- History ----
+  el.btnHistory.addEventListener('click', toggleHistory);
+
+  el.btnExportSession.addEventListener('click', () => {
+    if (displayedSession) exportSession(displayedSession);
+  });
+
+  el.btnExportAll.addEventListener('click', async () => {
+    const history = SessionLogger.loadHistory();
+    if (!history.length) {
+      Utils.showToast('No sessions to export yet', 'info');
+      return;
+    }
+    const date = new Date(history[history.length - 1].start).toISOString().slice(0, 10);
+    const result = await Utils.shareOrDownloadJSON(`sleepease-history-${date}.json`, SessionLogger.exportAll());
+    if (result === 'downloaded') Utils.showToast(`Saved ${history.length} night(s) as a JSON file`, 'success');
+    else if (result === 'shared') Utils.showToast('Shared', 'success');
+  });
+
   el.btnClearHistory.addEventListener('click', () => {
+    if (!confirm('Delete all recorded nights and the learned snore profile? This cannot be undone.')) return;
     SessionLogger.clearHistory();
     if (profile) profile.clear();
+    displayedSession = null;
     el.reportSection.style.display = 'none';
+    renderHistory();
     Utils.showToast('History and snore profile cleared', 'info');
   });
 

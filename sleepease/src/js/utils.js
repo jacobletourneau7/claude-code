@@ -127,6 +127,42 @@ const Utils = {
   },
 
   /**
+   * Share a JSON payload as a file (mobile share sheet) or fall back to a
+   * plain download. Returns a short status string for a toast.
+   * @param {string} filename
+   * @param {object} data
+   */
+  async shareOrDownloadJSON(filename, data) {
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+
+    // Prefer the native share sheet on mobile (lets the user send the file
+    // via Messages, Mail, etc.) when file sharing is supported.
+    if (navigator.canShare && typeof File !== 'undefined') {
+      try {
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          return 'shared';
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'cancelled';
+        /* fall through to download */
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return 'downloaded';
+  },
+
+  /**
    * Load JSON from localStorage, with fallback
    */
   loadJSON(key, fallback = null) {

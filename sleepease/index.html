@@ -28,6 +28,9 @@
     </div>
     <div class="topbar-right">
       <span class="status-badge status-idle" id="statusBadge">Ready</span>
+      <button class="btn btn-ghost" id="btnHistory" title="View past nights">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4V8L10.5 9.5"/><circle cx="8" cy="8" r="6.5"/></svg>
+      </button>
       <button class="btn btn-ghost" id="btnDim" title="Dim screen for bedside use">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M10.5 2C8 3 6.5 5.3 6.5 8C6.5 10.7 8 13 10.5 14C9.7 14.3 8.9 14.5 8 14.5C4.4 14.5 1.5 11.6 1.5 8C1.5 4.4 4.4 1.5 8 1.5C8.9 1.5 9.7 1.7 10.5 2Z"/></svg>
       </button>
@@ -108,11 +111,25 @@
       </div>
     </section>
 
-    <!-- Morning Report -->
+    <!-- Sleep History -->
+    <section class="control-section" id="historySection" style="display:none">
+      <div class="report-header">
+        <label class="section-label">Sleep history</label>
+        <div class="report-header-actions">
+          <button class="btn btn-ghost btn-small" id="btnExportAll">Export all</button>
+          <button class="btn btn-ghost btn-small" id="btnClearHistory">Clear history</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- Morning Report (current or a selected past night) -->
     <section class="control-section" id="reportSection" style="display:none">
       <div class="report-header">
-        <label class="section-label">Morning report</label>
-        <button class="btn btn-ghost btn-small" id="btnClearHistory">Clear history</button>
+        <label class="section-label" id="reportTitle">Morning report</label>
+        <div class="report-header-actions">
+          <button class="btn btn-primary btn-small" id="btnExportSession">Export / Share</button>
+        </div>
       </div>
       <div id="reportContainer"></div>
     </section>
