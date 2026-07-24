@@ -55,6 +55,7 @@
     btnDim: document.getElementById('btnDim'),
     dimOverlay: document.getElementById('dimOverlay'),
     backgroundWarning: document.getElementById('backgroundWarning'),
+    micWarning: document.getElementById('micWarning'),
     permissionScreen: document.getElementById('permissionScreen'),
     btnRetryPermission: document.getElementById('btnRetryPermission'),
     debugPanel: document.getElementById('debugPanel'),
@@ -127,6 +128,12 @@
 
     detector.onStateChange = handleStateChange;
     detector.onTick = handleTick;
+    detector.onSilence = (silent) => {
+      el.micWarning.style.display = silent ? '' : 'none';
+      if (silent) {
+        Utils.showToast('No sound from the mic — check Bluetooth/mic setup', 'error', 6000);
+      }
+    };
 
     // ML model loads in the background; DSP mode covers the meantime
     detector.loadModel().then((ok) => {
@@ -184,6 +191,7 @@
     if (engine) await engine.stop();
     engine = null;
     detector = null;
+    el.micWarning.style.display = 'none';
     releaseWakeLock();
 
     const session = logger.endSession();
@@ -343,6 +351,7 @@
         `rhythm=${t.rhythmScore.toFixed(2)}) low=${t.lowBandDb.toFixed(1)}dB ` +
         `peakLow=${dsp.lastPeakLowDb.toFixed(1)} ratio=${dsp.lastRatioDb.toFixed(1)} ` +
         `floor=${(dsp.noiseFloorDb === null ? -120 : dsp.noiseFloorDb).toFixed(1)} ` +
+        `rms=${t.inputRms.toExponential(1)}${t.silent ? ' SILENT' : ''} ` +
         `maskAudible=${maskingAudible}`;
     }
   }
@@ -449,6 +458,9 @@
       },
       releaseScore() {
         if (detector) detector.forcedScore = null;
+      },
+      forceSilence(on) {
+        if (detector) detector.forceSilent = !!on;
       }
     };
   }

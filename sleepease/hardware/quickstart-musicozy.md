@@ -16,6 +16,28 @@ soldering, no teardown — it works as a plain Bluetooth speaker.
 > If your instinct was to put the band on the *snorer* — that's the Stage-2
 > "bedside hub" architecture, not this one. For tonight, you wear it.
 
+## ⚠️ Bluetooth limitation (read this — it's the #1 gotcha)
+
+Classic Bluetooth can do **either** high-quality audio out (A2DP) **or**
+microphone capture (HFP) — **not both at once.** When the app opens the
+phone's mic while a Bluetooth headband is connected for output, many phones
+switch to call-mode and **steal the mic** (routing it to the headband's own
+mic, or muting it entirely). The result: the app hears nothing, detects
+nothing, and never masks — even though everything *looks* connected.
+
+The app now flashes a red **"Not hearing anything from the microphone"**
+banner when this happens (and shows `rms=… SILENT` under `?debug=1`), so
+you'll know immediately instead of losing a night.
+
+**Reliable fixes for on-ear masking:**
+- **Best: use a WIRED sleep headband/earphones for output.** Wired audio has
+  no A2DP/HFP conflict, so the phone's mic stays live near the snorer — and
+  it also lets music (e.g. Spotify) play alongside. A wired flat-driver
+  sleep headphone is ~$18 (see [build guide, Option 2](03-mvp-build-guide.md)).
+- **Or use Speaker mode** with the phone's own speaker (mic always works;
+  masking is just weaker from across the room).
+- Moving the mic off the phone entirely is the Stage-2 "bedside hub" fix.
+
 ## Get the app on your phone
 
 **✅ Already hosted for you — the app is live at:**

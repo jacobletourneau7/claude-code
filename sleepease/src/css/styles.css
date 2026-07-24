@@ -472,6 +472,21 @@ input[type='range']::-moz-range-thumb {
   z-index: 40;
 }
 
+.mic-warning {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  background: rgba(239, 68, 68, 0.96);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  z-index: 41;
+}
+
 .permission-screen {
   position: fixed;
   inset: 0;

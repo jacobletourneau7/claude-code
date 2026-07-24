@@ -83,6 +83,13 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { SnoreStateMachine };
 }
 
+// Broadband input RMS below this is treated as "no signal" — a dead or
+// hijacked microphone (e.g. a Bluetooth headset stealing the mic route).
+// A dead mic reads ~2e-6; a live mic in a quiet room reads well above 1e-4.
+const SILENCE_RMS = 1e-4;
+// Consecutive silent 0.5 s ticks before warning the user (~10 s).
+const SILENCE_WARN_TICKS = 20;
+
 /**
  * Live detector: owns the tick loop, score fusion, and envelope sampling.
  * Only constructed in the browser (depends on AudioEngine).
@@ -107,8 +114,16 @@ class SnoreDetector {
     this.lastLowBandDb = -120;
     this.maskingAudible = false;
 
+    // Dead/hijacked-mic detection
+    this.lastInputRms = 0;
+    this.silent = false;
+    this.forceSilent = false; // debug override
+    this._silentTicks = 0;
+    this._silenceWarned = false;
+
     this.onTick = null; // ({score, mlScore, dspScore, state, spectrum, lowBandDb})
     this.onStateChange = null; // (from, to)
+    this.onSilence = null; // (isSilent: bool) — mic delivering no signal
 
     this._tickTimer = null;
     this._envTimer = null;
@@ -187,9 +202,30 @@ class SnoreDetector {
     }
     this.lastDspScore = dspScore;
 
+    // Dead/hijacked-mic guard: if the input is essentially silent there is
+    // nothing to detect. Force the score to zero so a high sensitivity
+    // setting can't manufacture false episodes from the noise floor, and
+    // warn the user (a connected Bluetooth headset commonly steals the mic
+    // route, which is what a near-silent input usually means).
+    const inputRms = this.engine.getTimeDomainRMS();
+    this.lastInputRms = inputRms;
+    this.silent = this.forceSilent || inputRms < SILENCE_RMS;
+    if (this.silent) {
+      this._silentTicks++;
+      if (this._silentTicks >= SILENCE_WARN_TICKS && !this._silenceWarned) {
+        this._silenceWarned = true;
+        if (this.onSilence) this.onSilence(true);
+      }
+    } else {
+      if (this._silenceWarned && this.onSilence) this.onSilence(false);
+      this._silentTicks = 0;
+      this._silenceWarned = false;
+    }
+
     let fused = this.yamnet.available
       ? 0.75 * this.lastMlScore + 0.25 * dspScore
       : dspScore;
+    if (this.silent) fused = 0;
     if (this.forcedScore !== null) fused = this.forcedScore;
     this.lastFusedScore = fused;
 
@@ -208,7 +244,9 @@ class SnoreDetector {
         spectrum: this.spectrum,
         lowBandDb: this.lastLowBandDb,
         spectralScore: this.dsp.lastSpectralScore,
-        rhythmScore: this.dsp.lastRhythmScore
+        rhythmScore: this.dsp.lastRhythmScore,
+        inputRms: this.lastInputRms,
+        silent: this.silent
       });
     }
   }
