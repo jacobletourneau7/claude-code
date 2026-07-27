@@ -64,10 +64,18 @@ So put the Bluetooth link *downstream of the wire*, where the phone can't
 see it:
 
 ```
-iPhone ──Lightning/USB-C→3.5 mm adapter──► analog BT transmitter ──A2DP──► headband
-   │                                        (battery powered, ~$25)
-   └── built-in mic stays live ✓   iOS sees only "headphones plugged in"
+        ┌──────── all of this stays on the nightstand ────────┐
+        │  iPhone ──short cable──► analog BT transmitter      │ ))) A2DP )))  headband
+        │   mic live ✓             (battery powered, ~$25)    │               (on your head,
+        └────────────────────────────────────────────────────-┘                still wireless ✓)
 ```
+
+**Nothing is wired to the listener.** The only cable runs between two
+objects that both sit on the nightstand and never move. The user keeps
+wearing their existing wireless Bluetooth headband exactly as before — this
+is not a "wired headphones" solution, and it should never be described as
+one. iOS simply sees "headphones plugged in" and therefore negotiates no
+Bluetooth profile, which is the whole trick.
 
 Result on a single phone: mic live near the snorer ✓ · full-quality audio
 to the existing Bluetooth headband ✓ · Spotify keeps playing ✓ · nothing
@@ -76,12 +84,18 @@ audible in the room ✓.
 Transmitter latency (~100–200 ms, or ~40 ms with aptX-LL) is irrelevant
 here — the masking envelope ramps over ~1.5 s by design.
 
-**Validate the principle before buying anything:** plug any ordinary wired
-earbuds into the phone, start Spotify, and run the app. If detection works
-while the music keeps playing, the route is proven on that exact handset
-and the transmitter merely replaces the wire. If music stops, the app is
-opening the audio session wrongly (see §"Mixing with Spotify" in
-ALGORITHM.md) — fix that first; it is not a Bluetooth problem.
+**Is the route already proven?** Partly. The Jul 23 night below used the
+phone's mic with a *non-Bluetooth* output (its own speaker) and detection
+worked at 0.99 confidence — that is the same routing class as wired-out, so
+the mic side is settled. What is *not* yet proven on this handset is
+Spotify continuing to play underneath, because that requires
+`.mixWithOthers`, which only a native app can set. A web page on iOS always
+seizes the audio session. So the transmitter and the native app are both
+needed; neither alone delivers the full result.
+
+(If wired earbuds happen to be available, plugging them in and running the
+app is a free way to sanity-check the output route — but they are only a
+test instrument, never the product.)
 
 Caveats to check on the real hardware:
 - Prefer an **analog** transmitter fed from the headphone adapter. A
@@ -121,13 +135,18 @@ latency of 50–300 ms is irrelevant — the masking ramp is ~1.5 s by design.
 
 ## Summary of every viable configuration
 
-| Configuration | Devices | Extra hardware | Keeps BT headband | Spotify | Verdict |
-|---|---|---|---|---|---|
-| **A. Wired-out + BT transmitter** | 1 | adapter + transmitter (~$35) | ✅ | ✅ | **preferred** |
-| **A′. Wired sleep headband** | 1 | wired headband (~$18) | ❌ replaces it | ✅ | simplest |
-| **B. Two devices** | 2 | none (uses a spare) | ✅ | ✅ | good if a spare exists |
-| Phone speaker only | 1 | none | n/a | ✅ | works, but audible in the room |
-| Phone mic + phone's own BT | 1 | none | — | ❌ | **impossible** — see above |
+| Configuration | Devices | Extra hardware | Nothing wired to the user | Keeps BT headband | Spotify | Verdict |
+|---|---|---|---|---|---|---|
+| **A. Nightstand transmitter** | 1 | adapter + transmitter (~$35) | ✅ | ✅ | ✅ | **preferred** |
+| **B. Two devices** | 2 | none (uses a spare) | ✅ | ✅ | ✅ | good if a spare exists |
+| A′. Wired sleep headband | 1 | wired headband (~$18) | ❌ cable to head | ❌ replaces it | ✅ | rejected by this user |
+| Phone speaker only | 1 | none | ✅ | n/a | ✅ | works, but audible in the room |
+| Phone mic + phone's own BT | 1 | none | ✅ | — | ❌ | **impossible** — see above |
+
+**Also ruled out:** Bluetooth LE Audio, whose LC3 codec *does* support
+high-quality bidirectional audio and would solve this on one phone with no
+extra hardware — but as of 2026 iPhones do not support LE Audio at all, and
+Apple has announced no plans to. Buying an LE Audio headband does not help.
 
 Note that a **native app is required for Spotify to keep playing in every
 row above**: only a native app can set `.mixWithOthers` on its audio
