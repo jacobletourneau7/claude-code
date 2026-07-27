@@ -52,10 +52,23 @@ iPhone ──short cable──► BT transmitter ─))) wireless )))─► Music
   and similar). Bus-powered, no battery to die overnight.
 
 **If your iPhone has a Lightning port (iPhone 14 or older)** — two parts:
-- Apple **Lightning to 3.5 mm Headphone Jack Adapter** (~$9), then
-- A **3.5 mm analog Bluetooth transmitter** (~$25): Avantree Priva III,
-  TaoTronics TT-BA07, 1Mii B03 class. Prefer a USB-powered one over
-  battery — it can share the nightstand charger and never runs flat.
+- A **MFi-certified Lightning → 3.5 mm adapter** (~$9). Apple's own, or an
+  MFi third-party one. An adapter advertised as audio-out only ("cannot be
+  used for calling") is *preferable*, not a drawback: with no microphone
+  path through the adapter, iOS can only see a plain headphone output, which
+  is exactly the route we want.
+- A **3.5 mm analog Bluetooth transmitter** (~$25). Verified working
+  choice: **Avantree Relay (BTTC-218)** — sold as an airplane adapter, which
+  is the same job: analog 3.5 mm in, Bluetooth out. Transmit-only (no TX/RX
+  switch to get wrong), Bluetooth 5.3, aptX Adaptive/Low Latency, ~20–25 h
+  battery. Avantree Priva III, TaoTronics TT-BA07 and 1Mii B03 are
+  equivalent.
+  - Battery models are fine for a night, but check whether yours plays
+    while charging. If it does, leave it on the nightstand charger and it
+    can never die mid-night.
+  - aptX Low Latency only engages if the *headband* supports it; a budget
+    headband will fall back to SBC (~150–200 ms). That is still invisible
+    inside the ~1.5 s masking ramp, so it does not matter here.
 
 **Buying across a phone upgrade:** the expensive part — the 3.5 mm analog
 transmitter — is port-agnostic, because it only ever sees analog audio.
