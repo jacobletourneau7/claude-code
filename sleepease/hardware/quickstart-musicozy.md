@@ -57,6 +57,13 @@ iPhone ──short cable──► BT transmitter ─))) wireless )))─► Music
   TaoTronics TT-BA07, 1Mii B03 class. Prefer a USB-powered one over
   battery — it can share the nightstand charger and never runs flat.
 
+**Buying across a phone upgrade:** the expensive part — the 3.5 mm analog
+transmitter — is port-agnostic, because it only ever sees analog audio.
+When you move from a Lightning iPhone to a USB-C one, keep the transmitter
+and swap the ~$9 adapter for a USB-C → 3.5 mm one. Do **not** buy the
+all-in-one USB-C dongle if you are still on Lightning; the two-part analog
+chain survives the upgrade for $9 instead of $30.
+
 Specs that matter:
 - Must be a **transmitter (TX)**, not a receiver — many are combo TX/RX, so
   set the switch to TX.
