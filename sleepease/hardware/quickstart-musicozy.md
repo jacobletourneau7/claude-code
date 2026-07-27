@@ -61,8 +61,12 @@ iPhone ──short cable──► BT transmitter ─))) wireless )))─► Music
   port, so a plain audio adapter leaves no way to charge overnight. An
   all-night session holds the screen awake and runs continuous inference;
   do not expect an older battery to survive till morning. Pick one:
-  - an **audio + charge** adapter (Belkin 3.5 mm Audio + Charge RockStar is
-    the MFi-certified one, ~$35) — cleanest, one part; or
+  - an **audio + charge** adapter — the MFi-certified one is the **Belkin
+    3.5 mm Audio + Charge RockStar**, model `F8J212btWHT` (Amazon ASIN
+    `B074WDWVX1`), ~$35. Cleanest: one part, headphones and charging at
+    once. Its 3.5 mm side can pass a headset mic through, but a
+    transmitter plugs in as a plain stereo (TRS) device, so iOS still sees
+    output-only and keeps the built-in mic; or
   - a plain MFi audio adapter **plus Qi wireless charging** (iPhone 8 and
     newer support it) — good if a wireless pad is already on the nightstand.
 
