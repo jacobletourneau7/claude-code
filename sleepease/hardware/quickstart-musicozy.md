@@ -29,6 +29,13 @@ The app now flashes a red **"Not hearing anything from the microphone"**
 banner when this happens (and shows `rms=… SILENT` under `?debug=1`), so
 you'll know immediately instead of losing a night.
 
+**Confirmed on iPhone (July 2026):** three separate nights with an iPhone +
+Bluetooth headband produced capture levels of −104 to −114 dBFS (i.e. no
+signal) and no real detections, while Spotify would not play alongside.
+iOS always seizes the route — there is no browser-side workaround. Treat
+"iPhone + Bluetooth headband + microphone" as **not viable**; use one of the
+fixes below.
+
 **Reliable fixes for on-ear masking:**
 - **Best: use a WIRED sleep headband/earphones for output.** Wired audio has
   no A2DP/HFP conflict, so the phone's mic stays live near the snorer — and

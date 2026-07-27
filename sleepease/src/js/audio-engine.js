@@ -5,6 +5,63 @@
  * and Passthrough (headphone mode).
  */
 
+/**
+ * Decide whether the microphone we were handed looks like a Bluetooth
+ * headset mic rather than the device's own mic. Pure function so it can be
+ * unit tested.
+ *
+ * When a phone routes a Bluetooth headset into a recording session it
+ * switches that headset from A2DP (high-quality playback) to HFP/HSP
+ * ("call mode"). Two things give it away:
+ *  - the capture sample rate collapses to 8 kHz or 16 kHz (call codecs),
+ *    where a built-in mic runs at 44.1/48 kHz;
+ *  - the track label names the headset or the hands-free profile.
+ *
+ * This matters because in call mode the mic is on the *headset* (i.e. on
+ * the listener's head, not near the snorer), music playback is suspended
+ * or degraded, and snore detection is effectively deaf.
+ *
+ * @param {{sampleRate?: number, label?: string}} info
+ * @returns {{likelyHeadsetMic: boolean, reason: string|null}}
+ */
+function diagnoseInputRoute(info) {
+  const label = (info && info.label ? info.label : '').toLowerCase();
+  const rate = info && info.sampleRate;
+
+  const HEADSET_HINTS = [
+    'bluetooth', 'hands-free', 'handsfree', 'hfp', 'hsp',
+    'airpods', 'headset', 'musicozy', 'perytong'
+  ];
+  const labelHit = HEADSET_HINTS.find((h) => label.includes(h));
+  // Call-mode codecs: narrowband 8 kHz, wideband 16 kHz.
+  const rateHit = typeof rate === 'number' && rate > 0 && rate <= 16000;
+
+  if (rateHit && labelHit) {
+    return {
+      likelyHeadsetMic: true,
+      reason: `capture dropped to ${rate} Hz call-mode audio on "${info.label}"`
+    };
+  }
+  if (rateHit) {
+    return {
+      likelyHeadsetMic: true,
+      reason: `capture dropped to ${rate} Hz, which means call-mode (a Bluetooth headset took the mic)`
+    };
+  }
+  if (labelHit) {
+    return {
+      likelyHeadsetMic: true,
+      reason: `the microphone in use is "${info.label}", not this device's own mic`
+    };
+  }
+  return { likelyHeadsetMic: false, reason: null };
+}
+
+// Allow tests to run under Node as well as the browser
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { diagnoseInputRoute };
+}
+
 class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -15,6 +72,7 @@ class AudioEngine {
     this.gateNode = null;
     this.mode = null;
     this.running = false;
+    this.inputDiagnostics = null; // set on start(): which mic we actually got
   }
 
   get sampleRate() {
@@ -57,6 +115,21 @@ class AudioEngine {
     };
 
     this.micStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+    // Check straight away whether a Bluetooth headset hijacked the mic —
+    // this is the single most common way an overnight session ends up deaf.
+    const track = this.micStream.getAudioTracks()[0];
+    const settings = track && track.getSettings ? track.getSettings() : {};
+    this.inputDiagnostics = Object.assign(
+      {
+        label: track ? track.label : '',
+        sampleRate: settings.sampleRate || this.ctx.sampleRate
+      },
+      diagnoseInputRoute({
+        label: track ? track.label : '',
+        sampleRate: settings.sampleRate || this.ctx.sampleRate
+      })
+    );
 
     await this.ctx.audioWorklet.addModule('src/js/worklets/capture-processor.js');
     if (mode === 'headphones') {

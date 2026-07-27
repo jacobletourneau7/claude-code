@@ -13,6 +13,9 @@
   const StateMachine = isNode
     ? require('../src/js/detector.js').SnoreStateMachine
     : SnoreStateMachine;
+  const diagnoseInput = isNode
+    ? require('../src/js/audio-engine.js').diagnoseInputRoute
+    : diagnoseInputRoute;
 
   const results = [];
 
@@ -198,6 +201,51 @@
   test('applyBandOffsets: missing offsets treated as zero', () => {
     const out = Dsp.applyBandOffsets([5, 6, 7], [1], -12, 12);
     assert(out[0] === 6 && out[1] === 6 && out[2] === 7, `got ${out}`);
+  });
+
+  // ---- diagnoseInputRoute (Bluetooth mic hijack detection) ----
+
+  test('diagnoseInput: normal built-in mic passes', () => {
+    const r = diagnoseInput({ sampleRate: 48000, label: 'iPhone Microphone' });
+    assert(r.likelyHeadsetMic === false, 'built-in mic must not be flagged');
+  });
+
+  test('diagnoseInput: 44.1 kHz default mic passes', () => {
+    const r = diagnoseInput({ sampleRate: 44100, label: 'Default' });
+    assert(r.likelyHeadsetMic === false, '44.1 kHz is normal capture');
+  });
+
+  test('diagnoseInput: 16 kHz call-mode capture is flagged', () => {
+    const r = diagnoseInput({ sampleRate: 16000, label: 'Default' });
+    assert(r.likelyHeadsetMic === true, 'wideband call mode must be flagged');
+    assert(/call-mode/.test(r.reason), `reason should explain call mode: ${r.reason}`);
+  });
+
+  test('diagnoseInput: 8 kHz narrowband capture is flagged', () => {
+    const r = diagnoseInput({ sampleRate: 8000, label: 'Default' });
+    assert(r.likelyHeadsetMic === true, 'narrowband call mode must be flagged');
+  });
+
+  test('diagnoseInput: headset label is flagged even at full rate', () => {
+    const r = diagnoseInput({ sampleRate: 48000, label: 'Musicozy (Bluetooth)' });
+    assert(r.likelyHeadsetMic === true, 'headset label must be flagged');
+    assert(/Musicozy/.test(r.reason), 'reason names the device');
+  });
+
+  test('diagnoseInput: AirPods label is flagged', () => {
+    const r = diagnoseInput({ sampleRate: 24000, label: "Jacob's AirPods" });
+    assert(r.likelyHeadsetMic === true, 'AirPods mic must be flagged');
+  });
+
+  test('diagnoseInput: both signals give the richest reason', () => {
+    const r = diagnoseInput({ sampleRate: 8000, label: 'Hands-Free (Musicozy)' });
+    assert(r.likelyHeadsetMic === true, 'flagged');
+    assert(/8000 Hz/.test(r.reason) && /Hands-Free/.test(r.reason), `reason: ${r.reason}`);
+  });
+
+  test('diagnoseInput: missing info does not false-positive', () => {
+    assert(diagnoseInput({}).likelyHeadsetMic === false, 'empty info');
+    assert(diagnoseInput({ label: '' }).likelyHeadsetMic === false, 'blank label');
   });
 
   // ---- State machine ----

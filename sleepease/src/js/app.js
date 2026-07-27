@@ -112,6 +112,19 @@
     }
     el.permissionScreen.style.display = 'none';
 
+    // A Bluetooth headset connected for output will hijack the mic into
+    // call mode — the app goes deaf and music stops. Say so immediately
+    // rather than letting a whole night be silently wasted.
+    const diag = engine.inputDiagnostics;
+    if (diag && diag.likelyHeadsetMic) {
+      el.micWarning.innerHTML =
+        `⚠️ <strong>Bluetooth headset took over the microphone</strong> — ${diag.reason}. ` +
+        `Snoring can't be detected and other audio (Spotify) won't play. ` +
+        `Use wired earphones for output, or run the listener on a second device.`;
+      el.micWarning.style.display = '';
+      Utils.showToast('Bluetooth headset hijacked the mic — see the warning below', 'error', 8000);
+    }
+
     profile = new SnoreProfile(engine.sampleRate, engine.analyser.fftSize);
     detector = new SnoreDetector(engine, {
       tOn: sliderToThreshold(Number(el.sensitivitySlider.value))
