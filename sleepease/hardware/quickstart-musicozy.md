@@ -36,6 +36,39 @@ iOS always seizes the route — there is no browser-side workaround. Treat
 "iPhone + Bluetooth headband + microphone" as **not viable**; use one of the
 fixes below.
 
+### What to buy — the nightstand transmitter (~$35)
+
+The fix that keeps the Musicozy wireless on your head. Everything below
+lives on the nightstand; nothing is tethered to you.
+
+```
+iPhone ──short cable──► BT transmitter ─))) wireless )))─► Musicozy
+       (both on the nightstand)                            (unchanged)
+```
+
+**If your iPhone has a USB-C port (iPhone 15 or newer)** — one part:
+- A **USB-C Bluetooth audio transmitter** (~$25–35). The small dongles sold
+  for the Nintendo Switch are exactly this (GuliKit Route Air, Genki Audio
+  and similar). Bus-powered, no battery to die overnight.
+
+**If your iPhone has a Lightning port (iPhone 14 or older)** — two parts:
+- Apple **Lightning to 3.5 mm Headphone Jack Adapter** (~$9), then
+- A **3.5 mm analog Bluetooth transmitter** (~$25): Avantree Priva III,
+  TaoTronics TT-BA07, 1Mii B03 class. Prefer a USB-powered one over
+  battery — it can share the nightstand charger and never runs flat.
+
+Specs that matter:
+- Must be a **transmitter (TX)**, not a receiver — many are combo TX/RX, so
+  set the switch to TX.
+- **aptX Low Latency** is nice but not required; the masking envelope ramps
+  over ~1.5 s, so even 200 ms of transmitter delay is invisible.
+- Must pair with the Musicozy — verify this first, before an overnight run.
+
+Residual risk to check on day one: a few dongles present themselves to iOS
+as a *headset* (with a microphone) rather than a plain output. If the app's
+mic warning appears, or the capture rate shows ≤16 kHz under `?debug=1`,
+that dongle is the wrong kind — return it and pick an output-only one.
+
 **Reliable fixes for on-ear masking:**
 - **Best: use a WIRED sleep headband/earphones for output.** Wired audio has
   no A2DP/HFP conflict, so the phone's mic stays live near the snorer — and
