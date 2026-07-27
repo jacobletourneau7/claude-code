@@ -52,11 +52,24 @@ iPhone ──short cable──► BT transmitter ─))) wireless )))─► Music
   and similar). Bus-powered, no battery to die overnight.
 
 **If your iPhone has a Lightning port (iPhone 14 or older)** — two parts:
-- A **MFi-certified Lightning → 3.5 mm adapter** (~$9). Apple's own, or an
-  MFi third-party one. An adapter advertised as audio-out only ("cannot be
-  used for calling") is *preferable*, not a drawback: with no microphone
-  path through the adapter, iOS can only see a plain headphone output, which
-  is exactly the route we want.
+- A **MFi-certified Lightning → 3.5 mm adapter**. An adapter advertised as
+  audio-out only ("cannot be used for calling") is *preferable*, not a
+  drawback: with no microphone path through the adapter, iOS can only see a
+  plain headphone output, which is exactly the route we want.
+
+  ⚠️ **Charging conflict — plan for this.** A Lightning iPhone has one
+  port, so a plain audio adapter leaves no way to charge overnight. An
+  all-night session holds the screen awake and runs continuous inference;
+  do not expect an older battery to survive till morning. Pick one:
+  - an **audio + charge** adapter (Belkin 3.5 mm Audio + Charge RockStar is
+    the MFi-certified one, ~$35) — cleanest, one part; or
+  - a plain MFi audio adapter **plus Qi wireless charging** (iPhone 8 and
+    newer support it) — good if a wireless pad is already on the nightstand.
+
+  Cheap unbranded 3-in-1 splitters (audio + audio + charge) usually work,
+  but non-MFi Lightning audio is the classic source of "accessory may not
+  be supported" failures and of chargers injecting whine into the audio.
+  For a device meant to run unattended all night, pay for MFi.
 - A **3.5 mm analog Bluetooth transmitter** (~$25). Verified working
   choice: **Avantree Relay (BTTC-218)** — sold as an airplane adapter, which
   is the same job: analog 3.5 mm in, Bluetooth out. Transmit-only (no TX/RX
