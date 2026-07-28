@@ -1,4 +1,50 @@
-# SleepEaseTech iOS — Handoff Package
+# SleepEaseTech iOS
+
+## Native implementation status
+
+The native Swift/SwiftUI implementation is now under
+[`SleepEase/`](SleepEase/) with an openable
+[`SleepEase.xcodeproj`](SleepEase.xcodeproj).
+
+Stage 1 is implemented:
+
+- Solo-mode onboarding and low-light live dashboard
+- `.playAndRecord` + `.mixWithOthers` audio session, with no Bluetooth
+  category options and no ducking
+- Bluetooth/AirPlay route blocking and wired-route status
+- built-in `SoundAnalysis` classifier with DSP-only fallback
+- the validated 2048-point spectral cue, 30-second rhythm cue, score
+  fusion, ML decay, hysteresis, and dead-microphone guard
+- background audio mode, screen dimming, and no audio storage
+- a reusable `SleepEaseCore` framework with XCTest coverage
+
+Stage 1 deliberately does **not** generate masking audio or connect two
+devices. Those are Stage 2 and Stage 3 respectively, after detection is
+validated on a physical iPhone.
+
+### Run it
+
+1. Install the full current Xcode release (Command Line Tools alone do not
+   include the iOS SDK or Simulator).
+2. Open `SleepEase.xcodeproj`.
+3. In the SleepEase target's Signing & Capabilities tab, select your
+   development team.
+4. Run on a physical iPhone. The microphone and audio-route acceptance
+   checks cannot be meaningfully validated in Simulator.
+5. For the free Stage 1 detection test, the phone's local output is
+   accepted. For the product route and Stage 2, connect the wired adapter
+   and transmitter.
+
+The portable core can be checked without Xcode:
+
+```sh
+cd sleepease/ios
+swift run SleepEaseCoreChecks
+```
+
+The Xcode scheme also contains the full `SleepEaseCoreTests` XCTest suite.
+
+## Original handoff package
 
 Everything needed to have Codex (or any iOS developer) build the native
 app. Start with [CODEX-PROMPT.md](CODEX-PROMPT.md) — it is written to be
